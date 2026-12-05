@@ -1,0 +1,19 @@
+<view class="screen">
+  <block wx:if="{{dish}}">
+    <view class="page-head">
+      <text class="eyebrow">{{dish.campusName}} · {{dish.category}}</text>
+      <text class="title" aria-role="heading">{{dish.name}}</text>
+      <text class="muted small">{{dish.location}}</text>
+    </view>
+    <view class="group">
+      <view class="row"><text>示例价格</text><text class="price">¥{{dish.priceText}}</text></view>
+      <view class="row"><text>规格</text><text>{{dish.portion}}</text></view>
+    </view>
+    <view class="actions">
+      <button class="primary" bindtap="logMeal">记为一餐</button>
+      <button class="secondary" bindtap="favorite">{{saved ? '取消收藏' : '收藏菜品'}}</button>
+    </view>
+    <view class="section muted small">此菜单仅供演示，记餐时可以修改餐食和金额。</view>
+  </block>
+  <view wx:else class="group empty">这道菜暂不可查看。</view>
+</view>

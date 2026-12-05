@@ -1,0 +1,37 @@
+<view class="screen">
+  <view class="page-head">
+    <text class="title" aria-role="heading">我的</text>
+    <text class="muted small">管理校区和收藏。</text>
+  </view>
+  <view class="group">
+    <button class="row" bindtap="selectCampus">
+      <view class="row-main">
+        <text class="row-title">当前校区</text>
+        <text class="row-note">河南大学 · {{campus.name}}</text>
+      </view>
+      <text class="chevron" aria-hidden="true">›</text>
+    </button>
+  </view>
+  <view class="section">
+    <view class="section-head"><text class="section-title" aria-role="heading">我的收藏</text></view>
+    <view class="group">
+      <button wx:for="{{favorites}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openDish">
+        <view class="row-main">
+          <text class="row-title">{{item.name}}</text>
+          <text class="row-note">{{item.campusName}} · {{item.location}}</text>
+        </view>
+        <text class="price">¥{{item.priceText}}</text>
+        <text class="chevron" aria-hidden="true">›</text>
+      </button>
+      <view wx:if="{{!favorites.length}}" class="empty">可以在菜品详情中收藏喜欢的菜。</view>
+    </view>
+  </view>
+  <view class="section group">
+    <view class="row">
+      <view class="row-main">
+        <text class="row-title">本机数据</text>
+        <text class="row-note">收藏、记餐和共建草稿保存在这台设备。更换设备或清除小程序数据后，记录无法同步恢复。</text>
+      </view>
+    </view>
+  </view>
+</view>

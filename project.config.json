@@ -1,0 +1,10 @@
+{
+  "appid": "touristappid",
+  "projectname": "河小饭",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "apps/miniprogram/",
+  "setting": {
+    "es6": true,
+    "urlCheck": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/canteen/index",
+    "pages/diary/index",
+    "pages/contribute/index",
+    "pages/profile/index",
+    "pages/dish/index",
+    "pages/meal/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "河小饭",
+    "navigationBarBackgroundColor": "@background",
+    "navigationBarTextStyle": "@navigationText",
+    "backgroundColor": "@background"
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "sitemapLocation": "sitemap.json",
+  "tabBar": {
+    "color": "@tabText",
+    "selectedColor": "@tabAccent",
+    "backgroundColor": "@surface",
+    "borderStyle": "@tabBorder",
+    "list": [
+      { "pagePath": "pages/canteen/index", "text": "食堂", "iconPath": "assets/canteen.png", "selectedIconPath": "assets/canteen-active.png" },
+      { "pagePath": "pages/diary/index", "text": "记餐", "iconPath": "assets/diary.png", "selectedIconPath": "assets/diary-active.png" },
+      { "pagePath": "pages/contribute/index", "text": "共建", "iconPath": "assets/contribute.png", "selectedIconPath": "assets/contribute-active.png" },
+      { "pagePath": "pages/profile/index", "text": "我的", "iconPath": "assets/profile.png", "selectedIconPath": "assets/profile-active.png" }
+    ]
+  }
+}

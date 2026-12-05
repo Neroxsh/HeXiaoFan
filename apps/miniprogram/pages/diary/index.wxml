@@ -1,0 +1,39 @@
+<view class="screen">
+  <view class="page-head">
+    <text class="title" aria-role="heading">记餐</text>
+    <text class="muted small">记下吃了什么，也可以记下花了多少。</text>
+  </view>
+  <picker mode="date" value="{{day}}" start="2000-01-01" end="{{today}}" bindchange="changeDay">
+    <view class="row day-select" aria-label="选择记餐日期，当前{{day}}">
+      <text>{{day === today ? '今天 · ' + day : day}}</text>
+      <text class="chevron" aria-hidden="true">⌄</text>
+    </view>
+  </picker>
+  <view class="summary" aria-label="当日记录汇总">
+    <view class="metric"><text class="metric-label">记录</text><text class="metric-value">{{summary.count}} 餐</text></view>
+    <view class="metric"><text class="metric-label">已记餐费</text><text class="metric-value">{{summary.spent === '—' ? '—' : '¥' + summary.spent}}</text></view>
+    <view class="metric"><text class="metric-label">已记热量</text><text class="metric-value">{{summary.calories === '—' ? '—' : summary.calories + ' kcal'}}</text></view>
+  </view>
+  <button class="primary wide" bindtap="addMeal">＋ 手动记一餐</button>
+  <view class="section">
+    <view class="section-head"><text class="section-title" aria-role="heading">餐食记录</text></view>
+    <view class="group">
+      <button wx:for="{{summary.rows}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="editMeal">
+        <view class="row-main">
+          <text class="row-title">{{item.name}}</text>
+          <text class="row-note">{{item.type}} · {{item.campusName}}</text>
+        </view>
+        <view class="record-values">
+          <text class="price">{{item.amountLabel}}</text>
+          <text wx:if="{{item.caloriesLabel}}" class="row-note">{{item.caloriesLabel}}</text>
+        </view>
+        <text class="chevron" aria-hidden="true">›</text>
+      </button>
+      <view wx:if="{{!summary.rows.length}}" class="empty">这一天还没有记餐。</view>
+    </view>
+  </view>
+  <view class="section ai-card">
+    <text class="row-title">AI 拍照估算热量</text>
+    <text class="badge">Coming Soon</text>
+  </view>
+</view>

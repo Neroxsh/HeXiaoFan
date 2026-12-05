@@ -1,0 +1,26 @@
+<view class="screen">
+  <view class="page-head">
+    <text class="title" aria-role="heading">{{id ? '编辑记餐' : '手动记餐'}}</text>
+    <text class="muted small">记录保存在本机。</text>
+  </view>
+  <form wx:if="{{form}}" bindsubmit="save">
+    <view class="group">
+      <label class="field"><text class="field-label">吃了什么</text><input value="{{form.name}}" data-field="name" bindinput="input" maxlength="48" placeholder="例如 番茄鸡蛋面" placeholder-class="placeholder" aria-label="餐食名称，必填" /></label>
+      <picker class="field" mode="date" value="{{form.day}}" start="2000-01-01" end="{{today}}" bindchange="chooseDay">
+        <text class="field-label">日期</text><view class="field-value">{{form.day}} <text class="chevron">⌄</text></view>
+      </picker>
+      <picker class="field" mode="selector" range="{{mealTypes}}" value="{{typeIndex}}" bindchange="chooseType">
+        <text class="field-label">餐次</text><view class="field-value">{{form.type}} <text class="chevron">⌄</text></view>
+      </picker>
+      <label class="field"><text class="field-label">份量（选填）</text><input value="{{form.portion}}" data-field="portion" bindinput="input" maxlength="24" placeholder="例如 一碗" placeholder-class="placeholder" aria-label="份量，选填" /></label>
+      <label class="field"><text class="field-label">餐费 · 元（选填）</text><input type="digit" value="{{form.amount}}" data-field="amount" bindinput="input" maxlength="8" placeholder="例如 12.50" placeholder-class="placeholder" aria-label="餐费，单位元，选填" /></label>
+      <label class="field"><text class="field-label">热量 · kcal（选填）</text><input type="number" value="{{form.calories}}" data-field="calories" bindinput="input" maxlength="5" placeholder="已知时可手动填写" placeholder-class="placeholder" aria-label="热量，单位千卡，选填" /></label>
+    </view>
+    <text wx:if="{{error}}" class="form-error">{{error}}</text>
+    <view class="actions">
+      <button class="primary" form-type="submit">保存记录</button>
+      <button wx:if="{{id}}" class="danger" bindtap="remove">删除记录</button>
+    </view>
+  </form>
+  <view wx:else class="group empty">{{error}}</view>
+</view>
