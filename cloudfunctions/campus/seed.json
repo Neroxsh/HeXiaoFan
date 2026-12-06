@@ -1,0 +1,20 @@
+[
+  {
+    "id": "beiyuan",
+    "name": "北苑餐厅",
+    "campusId": "jinming",
+    "kind": "食堂",
+    "floors": [
+      "一楼"
+    ]
+  },
+  {
+    "id": "jiaoyuan",
+    "name": "教苑餐厅",
+    "campusId": "jinming",
+    "kind": "食堂",
+    "floors": [
+      "一楼"
+    ]
+  }
+]

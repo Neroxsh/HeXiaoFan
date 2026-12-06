@@ -1,0 +1,11 @@
+{
+  "name": "hexiaofan-campus",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "he-xiao-fan": "file:../..",
+    "tencentcloud-sdk-nodejs-ocr": "4.1.357",
+    "wx-server-sdk": "4.0.2"
+  }
+}

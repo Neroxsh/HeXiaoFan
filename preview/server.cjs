@@ -2,6 +2,7 @@ const { createServer } = require('node:http');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { createHash } = require('node:crypto');
+const community = require('./community.cjs');
 
 const mini = resolve(__dirname, '../apps/miniprogram');
 const source = (name) => readFileSync(resolve(mini, name), 'utf8');
@@ -44,10 +45,15 @@ function getProject() {
 }
 
 const port = Number(process.env.HEXIAOFAN_PREVIEW_PORT || 4317);
-createServer((request, response) => {
+createServer(async (request, response) => {
+  if (!['127.0.0.1:' + port, 'localhost:' + port].includes(request.headers.host)) {
+    response.writeHead(403).end();
+    return;
+  }
   const path = new URL(request.url, 'http://localhost').pathname;
   response.setHeader('Cache-Control', 'no-store');
   try {
+    if (await community.route(request, response, path)) return;
     if (path === '/project.json' || path === '/revision') {
       const project = getProject();
       response.setHeader('Content-Type', 'application/json; charset=utf-8');

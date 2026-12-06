@@ -1,39 +1,12 @@
-<view class="screen">
-  <view class="page-head">
-    <text class="eyebrow">河南大学 · {{campus.name}}</text>
-    <text class="title" aria-role="heading">食堂共建</text>
-    <text class="muted small">把发现的新菜、价格变化或窗口信息记下来。</text>
+<view class="screen contribute-page">
+  <view class="page-head"><text class="title" aria-role="heading">共建</text></view>
+  <view class="scan-stage">
+    <view class="scan-symbol" aria-hidden="true"><view></view></view>
+    <button class="primary wide" bindtap="scan">拍照上传菜单</button>
   </view>
-  <form wx:if="{{form}}" bindsubmit="save">
-    <view class="group">
-      <picker class="field" mode="selector" range="{{kinds}}" value="{{kindIndex}}" bindchange="chooseKind">
-        <text class="field-label">草稿类型</text><view class="field-value">{{form.kind}} <text class="chevron">⌄</text></view>
-      </picker>
-      <label class="field"><text class="field-label">窗口位置</text><input bindinput="input" value="{{form.location}}" data-field="location" maxlength="48" placeholder="食堂、楼层和窗口名" placeholder-class="placeholder" aria-label="窗口位置，必填" /></label>
-      <label class="field"><text class="field-label">补充内容</text><textarea bindinput="input" value="{{form.details}}" data-field="details" maxlength="300" placeholder="例如 新增番茄鸡蛋面，9 元一碗" placeholder-class="placeholder" aria-label="补充内容，必填" /></label>
-    </view>
-    <text wx:if="{{error}}" class="form-error">{{error}}</text>
-    <view class="actions">
-      <button class="primary" form-type="submit">保存草稿</button>
-      <button class="secondary" bindtap="close">取消编辑</button>
-      <button wx:if="{{form.id}}" class="danger wide" bindtap="remove">删除草稿</button>
-    </view>
-  </form>
-  <block wx:else>
-    <button class="primary wide" bindtap="open">＋ 新建草稿</button>
-    <view class="section">
-      <view class="section-head"><text class="section-title" aria-role="heading">本机草稿</text></view>
-      <view class="group">
-        <button wx:for="{{drafts}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="open">
-          <view class="row-main">
-            <text class="row-title">{{item.kind}}</text>
-            <text class="row-note">{{item.location}}</text>
-          </view>
-          <text class="chevron" aria-hidden="true">›</text>
-        </button>
-        <view wx:if="{{!drafts.length}}" class="empty">当前校区没有草稿。</view>
-      </view>
-      <view class="section muted small">草稿仅保存在本机。公开共建和审核将在后续开放。</view>
-    </view>
-  </block>
+  <view class="section group">
+    <button class="row" bindtap="history"><text class="row-main">上传历史</text><text class="chevron" aria-hidden="true">›</text></button>
+    <button class="row" bindtap="ranking"><text class="row-main">贡献排行榜</text><text class="chevron" aria-hidden="true">›</text></button>
+    <button class="row" bindtap="addVenue"><text class="row-main">新建食堂或小吃街</text><text class="chevron" aria-hidden="true">›</text></button>
+  </view>
 </view>

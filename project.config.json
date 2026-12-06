@@ -6,5 +6,6 @@
   "setting": {
     "es6": true,
     "urlCheck": true
-  }
+  },
+  "cloudfunctionRoot": "cloudfunctions/"
 }

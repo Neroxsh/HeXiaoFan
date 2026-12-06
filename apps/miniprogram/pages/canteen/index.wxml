@@ -1,52 +1,30 @@
-<view class="screen">
-  <view class="page-head">
-    <button class="campus-button" bindtap="selectCampus" aria-label="切换校区，当前{{campus.name}}">
-      河南大学 · {{campus.name}} <text class="campus-caret">⌄</text>
-    </button>
-    <text class="title" aria-role="heading">食堂菜单</text>
-    <text class="muted small">按食堂逛，也可以直接搜菜或窗口。</text>
+<view class="screen canteen-page">
+  <view class="split canteen-mast">
+    <button class="quiet" bindtap="selectCampus">{{campus.name}} <text aria-hidden="true">⌄</text></button>
+    <button class="quiet" bindtap="shuffle">随机选饭 ↗</button>
   </view>
-
-  <label class="search-box">
-    <view class="search-icon" aria-hidden="true"></view>
-    <input type="text" value="{{query}}" bindinput="search" placeholder="搜索菜品、窗口或食堂" placeholder-class="placeholder" confirm-type="search" maxlength="48" aria-label="搜索菜品、窗口或食堂" />
-  </label>
-
-  <view wx:if="{{dishes.length}}" class="feature">
-    <view class="feature-copy">
-      <text class="feature-title" aria-role="heading">{{pick ? pick.name : '今天吃点啥？'}}</text>
-      <text wx:if="{{pick}}" class="feature-note">¥{{pick.priceText}} · {{pick.canteenName}} · {{pick.floor}}</text>
-      <text wx:else class="feature-note">从当前菜单里随机挑一道。</text>
-      <view class="feature-actions">
-        <button wx:if="{{pick}}" class="feature-button" data-id="{{pick.id}}" bindtap="openDish">看详情 <text aria-hidden="true">↗</text></button>
-        <button class="{{pick ? 'feature-again' : 'feature-button'}}" bindtap="shuffle">{{pick ? '再选一次' : '帮我选一道'}} <text wx:if="{{!pick}}" aria-hidden="true">↗</text></button>
-      </view>
-    </view>
-    <image class="noodle-art" src="/assets/noodle-bowl.png" mode="aspectFit" aria-hidden="true" />
-  </view>
-
-  <view class="section">
-    <view class="section-head">
-      <text class="section-title" aria-role="heading">浏览菜单</text>
-      <text class="badge">演示数据</text>
-    </view>
-    <view wx:if="{{canteens.length}}" class="filters">
-      <button class="filter {{active === '' ? 'filter-active' : ''}}" bindtap="filter" data-id="" aria-label="{{active === '' ? '已选中，全部食堂' : '全部食堂'}}">全部食堂</button>
-      <button wx:for="{{canteens}}" wx:key="id" class="filter {{active === item.id ? 'filter-active' : ''}}" bindtap="filter" data-id="{{item.id}}" aria-label="{{active === item.id ? '已选中，' + item.name : item.name}}">{{item.name}}</button>
-    </view>
-    <view wx:if="{{dishes.length}}" class="group">
-      <button wx:for="{{dishes}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openDish">
-        <view class="row-main">
-          <text class="row-title">{{item.name}}</text>
-          <text class="row-note">{{item.location}}</text>
-        </view>
-        <text class="price">¥{{item.priceText}}</text>
-        <text class="chevron" aria-hidden="true">›</text>
+  <view class="page-head"><text class="title" aria-role="heading">食堂</text></view>
+  <label class="search-line"><view class="search-glyph" aria-hidden="true"></view><input value="{{query}}" bindinput="search" placeholder="搜菜品、窗口、食堂" maxlength="40" aria-label="搜索菜品、窗口或食堂" /></label>
+  <view wx:if="{{!hasQuery}}" class="section">
+    <view class="section-head"><text class="section-title" aria-role="heading">餐厅</text></view>
+    <view class="group">
+      <button wx:for="{{venues}}" wx:key="id" class="row venue-row" data-id="{{item.id}}" bindtap="openVenue">
+        <view class="row-main"><text class="venue-name">{{item.name}}</text><text wx:if="{{item.kind === '小吃街'}}" class="row-note">小吃街</text></view>
+        <text class="chevron" aria-hidden="true">↗</text>
       </button>
+      <view wx:if="{{!venues.length}}" class="empty">这个校区还没有收录餐厅</view>
     </view>
-    <view wx:else class="group empty">
-      {{canteens.length ? '没有找到菜品，试试换个关键词或食堂。' : '这个校区暂未收录菜单。'}}
+  </view>
+  <view wx:else class="section">
+    <view class="section-head"><text class="section-title">搜索结果</text></view>
+    <view class="group">
+      <view wx:for="{{dishes}}" wx:key="id" class="row dish-row">
+        <button class="menu-photo" data-id="{{item.id}}" bindtap="uploadPhoto" aria-label="{{item.photo ? '更新菜品照片' : '补拍菜品照片'}}"><image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" /><text wx:else>＋ 补图</text></button>
+        <button class="dish-link" data-id="{{item.id}}" bindtap="openDish"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.location}}</text></view><text class="price">{{item.price === null ? '—' : '¥' + item.priceText}}</text></button>
+      </view>
+      <view wx:if="{{error}}" class="empty">{{error}}</view>
+      <view wx:if="{{!dishes.length && !loading && !error}}" class="empty">没有找到菜品</view>
+      <button wx:if="{{next}}" class="quiet wide" bindtap="more">查看更多</button>
     </view>
-    <text class="menu-note muted small">菜品、窗口与价格仅用于演示。</text>
   </view>
 </view>

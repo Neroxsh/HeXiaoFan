@@ -1,50 +1,53 @@
-const { canteens, getDishes } = require('../../services/catalog');
+const { describeDish } = require('../../services/catalog');
 const { getCampus, chooseCampus } = require('../../services/local');
+const community = require('../../services/community');
 
 Page({
-  data: { campus: null, canteens: [], active: '', query: '', dishes: [], pick: null },
-
-  onShow() {
+  data: { campus: {}, venues: [], query: '', hasQuery: false, dishes: [], next: null, loading: false, error: '' },
+  async onShow() {
     const campus = getCampus();
-    if (!this.data.campus || this.data.campus.id !== campus.id) {
-      this.setData({
-        campus,
-        canteens: canteens.filter((canteen) => canteen.campusId === campus.id),
-        active: '',
-        query: '',
-        pick: null
-      });
-    }
-    this.refreshMenu();
+    this.setData({ campus });
+    const venues = await community.venues(campus.id);
+    if (this.data.campus.id === campus.id) this.setData({ venues });
   },
-
-  refreshMenu() {
-    const { campus, active, query } = this.data;
-    this.setData({ dishes: getDishes({ campusId: campus.id, canteenId: active, query }) });
-  },
-
   selectCampus() {
-    chooseCampus(() => this.onShow());
+    chooseCampus(() => { this.search({ detail: { value: '' } }); this.onShow(); });
   },
-
   search(event) {
-    this.setData({ query: event.detail.value, pick: null });
-    this.refreshMenu();
+    const query = event.detail.value;
+    clearTimeout(this.timer);
+    this.request = (this.request || 0) + 1;
+    this.setData({ query, hasQuery: Boolean(query.trim()), dishes: [], next: null, error: '', loading: Boolean(query.trim()) });
+    if (query.trim()) this.timer = setTimeout(() => this.loadDishes(false), 260);
   },
-
-  filter(event) {
-    this.setData({ active: event.currentTarget.dataset.id, pick: null });
-    this.refreshMenu();
+  async loadDishes(append) {
+    const request = this.request;
+    const { campus, query, next, dishes } = this.data;
+    try {
+      const result = await community.call('dishes', { campusId: campus.id, query, after: append ? next : null });
+      if (request === this.request) this.setData({ dishes: [...(append ? dishes : []), ...result.items.map(describeDish)], next: result.next, loading: false });
+    } catch (error) {
+      if (request === this.request) this.setData({ error: error.message, loading: false });
+    }
   },
-
-  shuffle() {
-    const { dishes, pick } = this.data;
-    if (!dishes.length) return;
-    const options = pick && dishes.length > 1 ? dishes.filter((dish) => dish.id !== pick.id) : dishes;
-    this.setData({ pick: options[Math.floor(Math.random() * options.length)] });
+  more() { if (!this.data.loading && this.data.next) { this.setData({ loading: true }); return this.loadDishes(true); } },
+  openVenue(event) {
+    wx.navigateTo({ url: '/pages/menu/index?id=' + encodeURIComponent(event.currentTarget.dataset.id) });
   },
-
   openDish(event) {
-    wx.navigateTo({ url: `/pages/dish/index?id=${event.currentTarget.dataset.id}` });
+    const dish = this.data.dishes.find((item) => item.id === event.currentTarget.dataset.id);
+    if (dish) community.rememberDish(dish);
+    wx.navigateTo({ url: '/pages/dish/index?id=' + encodeURIComponent(event.currentTarget.dataset.id) });
+  },
+  async shuffle() {
+    try {
+      const result = await community.call('random', { campusId: this.data.campus.id });
+      if (!result.dish) return wx.showToast({ title: '这个校区还没有菜品', icon: 'none' });
+      community.rememberDish(describeDish(result.dish));
+      wx.navigateTo({ url: '/pages/dish/index?id=' + encodeURIComponent(result.dish.id) });
+    } catch (error) { wx.showToast({ title: error.message, icon: 'none' }); }
+  },
+  uploadPhoto(event) {
+    wx.navigateTo({ url: '/pages/submit/index?kind=photo&start=photo&id=' + encodeURIComponent(event.currentTarget.dataset.id) });
   }
 });

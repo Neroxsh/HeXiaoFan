@@ -29,11 +29,53 @@ function prompt(title, message, choices) {
   dialog.showModal();
 }
 
+const files = new Map();
+async function localRequest(url, options) {
+  const response = await fetch(url, options);
+  const value = await response.json();
+  if (!response.ok || value?.error) throw Error(value?.error || '请求失败');
+  return value;
+}
+
 const wx = {
+  preview: true,
+  cloud: {
+    async callFunction({ data }) {
+      const result = await localRequest('/community', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
+      return { result };
+    },
+    uploadFile({ cloudPath, filePath }) {
+      const file = files.get(filePath);
+      if (!file) throw Error('请重新选择照片');
+      return localRequest('/upload?path=' + encodeURIComponent(cloudPath), { method: 'POST', body: file })
+        .finally(() => files.delete(filePath));
+    }
+  },
+  chooseMedia({ success, fail }) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/jpeg,image/png,image/webp';
+    input.onchange = () => {
+      const file = input.files[0];
+      if (!file) return fail({ errMsg: 'cancel' });
+      if (file.size > 8 * 1024 * 1024) return fail({ errMsg: '文件超过 8 MB' });
+      const url = URL.createObjectURL(file);
+      files.set(url, file);
+      success({ tempFiles: [{ tempFilePath: url }] });
+    };
+    input.addEventListener('cancel', () => fail({ errMsg: 'cancel' }));
+    input.click();
+  },
+  redirectTo(options) {
+    paths.pop();
+    this.navigateTo(options);
+  },
   getStorageSync(key) { return JSON.parse(localStorage.getItem(key)) ?? ''; },
   setStorageSync(key, value) { localStorage.setItem(key, JSON.stringify(value)); },
   showActionSheet({ itemList, success }) {
-    prompt('选择校区', '', [...itemList.map((item, tapIndex) => [item, () => success({ tapIndex })]), ['取消', () => {}]]);
+    prompt('请选择', '', [...itemList.map((item, tapIndex) => [item, () => success({ tapIndex })]), ['取消', () => {}]]);
   },
   showModal({ title, content, confirmText, success }) {
     prompt(title, content, [[confirmText, () => success({ confirm: true })], ['取消', () => success({ confirm: false })]]);
@@ -77,7 +119,7 @@ function makePage(path) {
       data: structuredClone(definition.data),
       setData(changes) {
         for (const [key, value] of Object.entries(changes)) {
-          const parts = key.split('.');
+          const parts = key.replace(/\[(\d+)\]/g, '.$1').split('.');
           const parent = parts.slice(0, -1).reduce((data, part) => data[part], this.data);
           parent[parts.at(-1)] = value;
         }
@@ -188,7 +230,8 @@ function appendNode(parent, node, scope, instance) {
     if (name in events) {
       wire(element, events[name], value, instance);
     } else if (name === 'src' && tag === 'image') {
-      element.src = project.assets[interpolate(value, scope).replace(/^\//, '')] || '';
+      const uri = interpolate(value, scope);
+      element.src = project.assets[uri.replace(/^\//, '')] || (/^(blob:|\/media\/)/.test(uri) ? uri : '');
       element.alt = '';
       element.style.objectFit = node.getAttribute('mode') === 'aspectFit' ? 'contain' : 'cover';
     } else if (name === 'type' && tag === 'input') {
@@ -196,6 +239,8 @@ function appendNode(parent, node, scope, instance) {
       if (value === 'number') element.inputMode = 'numeric';
     } else if (name === 'value' && (tag === 'input' || tag === 'textarea')) {
       element.value = interpolate(value, scope);
+    } else if (name === 'disabled') {
+      element.disabled = Boolean(bound(node, name, scope));
     } else if (name === 'aria-role') {
       element.setAttribute('role', value);
     } else if (['class', 'maxlength', 'placeholder'].includes(name) || /^(data|aria)-/.test(name)) {
@@ -215,7 +260,7 @@ function render() {
   tabs.hidden = !back.hidden;
   let template = parsed.get(path);
   if (!template) {
-    const xml = page.template.replace(/\bwx:else(?=\s|>)/g, 'wx:else=""');
+    const xml = page.template.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#)/g, '&amp;').replace(/\bwx:else(?=\s|>)/g, 'wx:else=""');
     template = new DOMParser().parseFromString('<root xmlns:wx="urn:wx">' + xml + '</root>', 'application/xml');
     if (template.querySelector('parsererror')) throw Error('无法解析 ' + path);
     parsed.set(path, template);

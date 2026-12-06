@@ -1,0 +1,26 @@
+<view class="screen">
+  <view class="page-head"><text class="eyebrow">{{venue.kind}}</text><text class="title" aria-role="heading">{{venue.name}}</text></view>
+  <view wx:if="{{ready}}">
+    <view wx:if="{{!venue.id}}" class="empty">{{error}}</view>
+    <block wx:else>
+      <view class="scope-list">
+        <button wx:for="{{venue.floors}}" wx:key="*this" class="scope {{item === floor ? 'scope-active' : ''}}" data-floor="{{item}}" bindtap="changeFloor" aria-label="{{item === floor ? '已选中，' + item : item}}">{{item}}</button>
+      </view>
+      <view wx:if="{{windows.length}}" class="scope-list">
+        <button class="scope {{!window ? 'scope-active' : ''}}" data-window="" bindtap="changeWindow">全部窗口</button>
+        <button wx:for="{{windows}}" wx:key="*this" class="scope {{item === window ? 'scope-active' : ''}}" data-window="{{item}}" bindtap="changeWindow">{{item}}</button>
+      </view>
+      <view class="section">
+        <view class="section-head"><text class="section-title">{{window || '菜单'}}</text><button class="quiet" bindtap="submit">＋ 上传菜单</button></view>
+        <view class="group">
+          <view wx:for="{{dishes}}" wx:key="id" class="row">
+            <button class="menu-photo" data-id="{{item.id}}" bindtap="uploadPhoto" aria-label="{{item.photo ? '更新菜品照片' : '补拍菜品照片'}}"><image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" /><text wx:else>＋ 补图</text></button>
+            <button class="dish-link" data-id="{{item.id}}" bindtap="openDish"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.windowName}}</text></view><text class="price">{{item.price === null ? '—' : '¥' + item.priceText}}</text></button>
+          </view>
+          <view wx:if="{{!dishes.length}}" class="empty">{{loading ? '正在载入菜单' : (error ? '暂无可查看的菜单' : '这个楼层还没有菜单')}}</view>
+          <button wx:if="{{next}}" class="quiet wide" bindtap="more">查看更多</button>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

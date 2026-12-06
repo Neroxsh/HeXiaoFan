@@ -29,7 +29,7 @@
         </view>
         <text class="chevron" aria-hidden="true">›</text>
       </button>
-      <view wx:if="{{!summary.rows.length}}" class="empty">这一天还没有记餐。</view>
+      <view wx:if="{{!summary.rows.length}}" class="empty">暂无记餐</view>
     </view>
   </view>
   <view class="section ai-card">

@@ -1,37 +1,24 @@
 <view class="screen">
-  <view class="page-head">
-    <text class="title" aria-role="heading">我的</text>
-    <text class="muted small">管理校区和收藏。</text>
+  <view class="page-head"><text class="title" aria-role="heading">我的</text></view>
+  <view class="account-line">
+    <view class="profile-mark" aria-hidden="true">河</view>
+    <view class="row-main"><text class="row-title">{{account ? account.name : '未登录'}}</text><text wx:if="{{account}}" class="row-note">{{account.roleLabel}}</text></view>
+    <button wx:if="{{!account}}" class="primary" bindtap="login">微信登录</button>
+    <button wx:if="{{preview}}" class="quiet" bindtap="chooseRole">切换调试身份</button>
   </view>
-  <view class="group">
-    <button class="row" bindtap="selectCampus">
-      <view class="row-main">
-        <text class="row-title">当前校区</text>
-        <text class="row-note">河南大学 · {{campus.name}}</text>
-      </view>
-      <text class="chevron" aria-hidden="true">›</text>
-    </button>
+  <text wx:if="{{error}}" class="form-error">{{error}}</text>
+  <view class="section group">
+    <button class="row" bindtap="selectCampus"><text class="row-main">校区</text><text class="muted">{{campus.name}}</text><text class="chevron">›</text></button>
+    <button class="row" bindtap="history"><text class="row-main">上传历史</text><text class="chevron">›</text></button>
+    <button wx:if="{{account && account.role === 'student'}}" class="row" bindtap="apply"><text class="row-main">申请商家认证</text><text class="chevron">›</text></button>
+    <button wx:if="{{account && account.role === 'merchant'}}" class="row" bindtap="merchantMenu"><view class="row-main"><text>更新商家菜单</text><text wx:if="{{account.venueName}}" class="row-note">{{account.venueName}} · {{account.windowName}}</text></view><text class="chevron">›</text></button>
+    <button wx:if="{{account && account.role === 'admin'}}" class="row" bindtap="review"><text class="row-main">待审核上传与商家认证</text><text class="chevron">›</text></button>
   </view>
   <view class="section">
-    <view class="section-head"><text class="section-title" aria-role="heading">我的收藏</text></view>
+    <view class="section-head"><text class="section-title">收藏</text></view>
     <view class="group">
-      <button wx:for="{{favorites}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openDish">
-        <view class="row-main">
-          <text class="row-title">{{item.name}}</text>
-          <text class="row-note">{{item.campusName}} · {{item.location}}</text>
-        </view>
-        <text class="price">¥{{item.priceText}}</text>
-        <text class="chevron" aria-hidden="true">›</text>
-      </button>
-      <view wx:if="{{!favorites.length}}" class="empty">可以在菜品详情中收藏喜欢的菜。</view>
-    </view>
-  </view>
-  <view class="section group">
-    <view class="row">
-      <view class="row-main">
-        <text class="row-title">本机数据</text>
-        <text class="row-note">收藏、记餐和共建草稿保存在这台设备。更换设备或清除小程序数据后，记录无法同步恢复。</text>
-      </view>
+      <button wx:for="{{favorites}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openDish"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.location}}</text></view><text class="chevron">›</text></button>
+      <view wx:if="{{!favorites.length}}" class="empty">暂无收藏</view>
     </view>
   </view>
 </view>

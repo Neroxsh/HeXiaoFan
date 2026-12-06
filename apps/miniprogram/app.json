@@ -5,27 +5,50 @@
     "pages/contribute/index",
     "pages/profile/index",
     "pages/dish/index",
-    "pages/meal/index"
+    "pages/meal/index",
+    "pages/menu/index",
+    "pages/submit/index",
+    "pages/submissions/index",
+    "pages/ranking/index"
   ],
   "window": {
     "navigationBarTitleText": "河小饭",
-    "navigationBarBackgroundColor": "@background",
-    "navigationBarTextStyle": "@navigationText",
-    "backgroundColor": "@background"
+    "navigationBarBackgroundColor": "#F9F7F1",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F9F7F1"
   },
-  "darkmode": true,
-  "themeLocation": "theme.json",
+  "darkmode": false,
   "sitemapLocation": "sitemap.json",
   "tabBar": {
-    "color": "@tabText",
-    "selectedColor": "@tabAccent",
-    "backgroundColor": "@surface",
-    "borderStyle": "@tabBorder",
+    "color": "#6A6258",
+    "selectedColor": "#853D31",
+    "backgroundColor": "#F9F7F1",
+    "borderStyle": "black",
     "list": [
-      { "pagePath": "pages/canteen/index", "text": "食堂", "iconPath": "assets/canteen.png", "selectedIconPath": "assets/canteen-active.png" },
-      { "pagePath": "pages/diary/index", "text": "记餐", "iconPath": "assets/diary.png", "selectedIconPath": "assets/diary-active.png" },
-      { "pagePath": "pages/contribute/index", "text": "共建", "iconPath": "assets/contribute.png", "selectedIconPath": "assets/contribute-active.png" },
-      { "pagePath": "pages/profile/index", "text": "我的", "iconPath": "assets/profile.png", "selectedIconPath": "assets/profile-active.png" }
+      {
+        "pagePath": "pages/canteen/index",
+        "text": "食堂",
+        "iconPath": "assets/canteen.png",
+        "selectedIconPath": "assets/canteen-active.png"
+      },
+      {
+        "pagePath": "pages/diary/index",
+        "text": "记餐",
+        "iconPath": "assets/diary.png",
+        "selectedIconPath": "assets/diary-active.png"
+      },
+      {
+        "pagePath": "pages/contribute/index",
+        "text": "共建",
+        "iconPath": "assets/contribute.png",
+        "selectedIconPath": "assets/contribute-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/profile.png",
+        "selectedIconPath": "assets/profile-active.png"
+      }
     ]
   }
 }

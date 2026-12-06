@@ -1,0 +1,1 @@
+.rank-index { min-width: 30px; font: 22px var(--serif); color: var(--accent); }

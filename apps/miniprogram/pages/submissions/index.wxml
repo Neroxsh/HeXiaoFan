@@ -1,0 +1,32 @@
+<view class="screen">
+  <view class="page-head"><text class="title" aria-role="heading">{{title}}</text></view>
+  <block wx:if="{{detail}}">
+    <button class="quiet" bindtap="close">‹ 返回列表</button>
+    <view class="split"><text class="section-title">{{detail.title}}</text><text class="status status-{{detail.status}}">{{detail.statusName}}</text></view>
+    <image wx:if="{{detail.photo}}" class="submission-image" src="{{detail.photo}}" mode="aspectFit" />
+    <view class="section group">
+      <view class="row"><text>类型</text><text>{{detail.type}}</text></view>
+      <view class="row"><text>提交日期</text><text>{{detail.date}}</text></view>
+      <view wx:if="{{detail.location}}" class="row"><text>位置</text><text>{{detail.location}}</text></view>
+      <view wx:if="{{detail.contact}}" class="row"><text>联系方式</text><text>{{detail.contact}}</text></view>
+      <view wx:for="{{detail.rows}}" wx:key="name" class="row"><text>{{item.name}}</text><text class="price">{{item.priceLabel}}</text></view>
+      <view wx:if="{{detail.note}}" class="row"><text>审核意见</text><text>{{detail.note}}</text></view>
+    </view>
+    <view wx:if="{{queue}}" class="section">
+      <label class="field"><text class="field-label">审核意见</text><input value="{{note}}" bindinput="input" maxlength="100" aria-label="审核意见" /></label>
+      <view class="actions"><button class="secondary" data-verdict="rejected" bindtap="review" disabled="{{busy}}">退回</button><button class="primary" data-verdict="approved" bindtap="review" disabled="{{busy}}">通过</button></view>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="group">
+      <button wx:for="{{items}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="open">
+        <view class="row-main"><text class="row-title">{{item.title}}</text><text class="row-note">{{item.type}} · {{item.date}}</text></view>
+        <text class="status status-{{item.status}}">{{item.statusName}}</text><text class="chevron">›</text>
+      </button>
+      <view wx:if="{{!items.length}}" class="empty">{{busy ? '正在载入' : (error || '暂无记录')}}</view>
+      <button wx:if="{{error === '请先微信登录'}}" class="primary wide" bindtap="login">微信登录</button>
+      <button wx:if="{{next}}" class="quiet wide" bindtap="more">查看更多</button>
+    </view>
+  </block>
+  <text wx:if="{{detail}}" class="form-error">{{error}}</text>
+</view>

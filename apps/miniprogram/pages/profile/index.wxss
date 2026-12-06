@@ -1,0 +1,3 @@
+.account-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.account-line .primary { min-height: 44px; }
+.account-line .quiet { font-size: 13px; }

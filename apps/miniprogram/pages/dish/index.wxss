@@ -1,0 +1,2 @@
+.dish-hero { width: 100%; height: 200px; }
+.dish-placeholder { background: var(--wash); color: var(--accent); }

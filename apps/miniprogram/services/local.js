@@ -54,4 +54,4 @@ function createId() {
   return `${Date.now().toString(36)}-${sequence.toString(36)}`;
 }
 
-module.exports = { getCampus, chooseCampus, list, write, toggleFavorite, createId };
+module.exports = { getCampus, chooseCampus, list, read, write, toggleFavorite, createId };

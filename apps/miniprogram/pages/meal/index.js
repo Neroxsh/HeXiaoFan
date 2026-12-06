@@ -1,6 +1,6 @@
-const { findDish, yuan } = require('../../services/catalog');
+const { yuan } = require('../../services/catalog');
 const { chinaDay, currentMealType, mealTypes, validateMeal } = require('../../services/records');
-const { getCampus, list, write, createId } = require('../../services/local');
+const { getCampus, list, read, write, createId } = require('../../services/local');
 
 Page({
   data: { id: '', typeIndex: 0, mealTypes, form: null, today: '', error: '' },
@@ -9,7 +9,8 @@ Page({
     const today = chinaDay();
     const campus = getCampus();
     const stored = options.id && list('meals').find((meal) => meal.id === options.id);
-    const dish = options.dishId && findDish(options.dishId);
+    const recent = read('recent-dish', null);
+    const dish = recent?.id === options.dishId ? recent : null;
     const availableDish = dish && (dish.campusId === campus.id || list('favorites').includes(dish.id)) ? dish : null;
     this.campusId = stored ? stored.campusId : (availableDish ? availableDish.campusId : campus.id);
     this.campusName = stored ? stored.campusName : (availableDish ? availableDish.campusName : campus.name);
@@ -25,7 +26,7 @@ Page({
       form: {
         name: stored ? stored.name : (availableDish ? availableDish.name : ''),
         portion: stored ? stored.portion : (availableDish ? availableDish.portion : ''),
-        amount: stored ? (stored.cents === null ? '' : yuan(stored.cents)) : (availableDish ? yuan(availableDish.price) : ''),
+        amount: stored ? (stored.cents === null ? '' : yuan(stored.cents)) : (availableDish && availableDish.price !== null ? yuan(availableDish.price) : ''),
         calories: stored && stored.calories !== null ? String(stored.calories) : '',
         day: stored ? stored.day : (options.day || today),
         type: mealTypes[typeIndex]

@@ -1,0 +1,7 @@
+<view class="screen">
+  <view class="page-head"><text class="eyebrow">{{campus.name}}</text><text class="title" aria-role="heading">贡献排行榜</text></view>
+  <view class="group">
+    <view wx:for="{{list}}" wx:key="id" class="row"><text class="rank-index">{{index + 1}}</text><text class="row-main">{{item.name}}</text><text class="price">{{item.count}} 项通过</text></view>
+    <view wx:if="{{!list.length}}" class="empty">{{error || '还没有通过审核的贡献'}}</view>
+  </view>
+</view>

@@ -1,0 +1,33 @@
+<view class="screen">
+  <view class="page-head"><text class="title" aria-role="heading">{{title}}</text><text wx:if="{{dishName}}" class="section-title">{{dishName}}</text></view>
+  <button wx:if="{{!account}}" class="primary wide" bindtap="login">微信登录</button>
+  <block wx:else>
+    <block wx:if="{{kind !== 'venue'}}">
+      <image wx:if="{{source}}" class="submission-image" src="{{source}}" mode="aspectFit" />
+      <button class="{{source ? 'quiet' : 'primary wide'}}" bindtap="pick" disabled="{{busy}}">{{busy ? '正在处理…' : (source ? '重新拍摄或选择' : '拍照或选择图片')}}</button>
+    </block>
+    <form class="section" bindsubmit="submit">
+      <view wx:if="{{kind !== 'photo'}}" class="group">
+        <picker class="field" range="{{campusNames}}" value="{{campusIndex}}" bindchange="changeCampus"><text class="field-label">校区</text><view class="field-value">{{campusName}} <text>⌄</text></view></picker>
+        <picker wx:if="{{kind !== 'venue'}}" class="field" range="{{venueNames}}" value="{{venueIndex}}" bindchange="changeVenue"><text class="field-label">场所</text><view class="field-value">{{venueId ? venueName : '填写新场所'}} <text>⌄</text></view></picker>
+        <label wx:if="{{!venueId || kind === 'venue'}}" class="field"><text class="field-label">场所名称</text><input value="{{venueName}}" data-field="venueName" bindinput="field" placeholder="填写食堂、小吃街名称" maxlength="32" aria-label="场所名称" /></label>
+        <picker wx:if="{{!venueId || kind === 'venue'}}" class="field" range="{{venueKinds}}" value="{{venueKindIndex}}" bindchange="changeVenueKind"><text class="field-label">类型</text><view class="field-value">{{venueKind}} <text>⌄</text></view></picker>
+        <picker class="field" range="{{floorChoices}}" value="{{floorIndex}}" bindchange="changeFloor"><text class="field-label">楼层</text><view class="field-value">{{floor}} <text>⌄</text></view></picker>
+        <label wx:if="{{kind !== 'venue'}}" class="field"><text class="field-label">窗口或门店</text><input value="{{windowName}}" data-field="windowName" bindinput="field" placeholder="填写窗口或门店名" maxlength="32" aria-label="窗口或门店" /></label>
+        <label wx:if="{{kind === 'merchant'}}" class="field"><text class="field-label">联系方式</text><input value="{{contact}}" data-field="contact" bindinput="field" maxlength="48" aria-label="联系方式" /></label>
+      </view>
+      <view wx:if="{{kind === 'menu'}}" class="section">
+        <view class="section-head"><text class="section-title">校对菜品</text><button class="quiet" bindtap="addRow">＋ 加一项</button></view>
+        <view class="group">
+          <view wx:for="{{rows}}" wx:key="id" class="row check-row">
+            <input class="dish-name-input" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="changeRow" placeholder="菜名" maxlength="40" aria-label="菜名" />
+            <input class="dish-price-input" value="{{item.price}}" type="digit" data-index="{{index}}" data-field="price" bindinput="changeRow" placeholder="价格（元）" maxlength="8" aria-label="价格（元）" />
+            <button class="danger" data-id="{{item.id}}" bindtap="removeRow" aria-label="删除这一项">×</button>
+          </view>
+        </view>
+      </view>
+      <button class="primary wide submit-button" form-type="submit" disabled="{{busy}}">提交审核</button>
+    </form>
+  </block>
+  <text wx:if="{{error}}" class="form-error" role="alert">{{error}}</text>
+</view>

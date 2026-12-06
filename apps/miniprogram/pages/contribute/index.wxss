@@ -1,0 +1,6 @@
+.scan-stage { padding: 26px 0 0; }
+.scan-symbol { width: 106px; height: 78px; margin: 0 auto 31px; color: var(--accent); position: relative; border: 2px solid currentColor; }
+.scan-symbol::before, .scan-symbol::after { content: ""; position: absolute; left: 19px; right: 19px; height: 1px; background: currentColor; }
+.scan-symbol::before { top: 22px; }
+.scan-symbol::after { top: 50px; }
+.scan-symbol view { position: absolute; z-index: 1; top: 36px; left: -9px; right: -9px; height: 2px; background: currentColor; box-shadow: 0 0 0 5px var(--paper); }
