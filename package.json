@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "preview": "node preview/server.cjs",
     "test": "node --test"
   }
 }

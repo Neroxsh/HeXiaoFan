@@ -11,6 +11,12 @@
 
 AI 拍照估算热量显示为 **Coming Soon**。热量和餐费可以留空或手动填写。个人记录和草稿使用微信本机存储。
 
+## 浏览器预览
+
+Windows 双击仓库根目录的 `打开河小饭预览.cmd`。也可以运行 `npm run preview`，然后打开 [本机预览](http://127.0.0.1:4317/)。
+
+预览直接读取小程序的 WXML、WXSS 和页面脚本。打开预览后，修改小程序文件会自动刷新。预览中的日期选择、弹窗和底部导航由浏览器模拟，记录保存在当前浏览器。微信端的实际表现仍在开发者工具或微信真机上确认。
+
 ## 本地运行
 
 1. 在[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)中导入本仓库根目录。根目录中的 `project.config.json` 指向 `apps/miniprogram/`。
