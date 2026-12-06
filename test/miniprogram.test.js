@@ -63,6 +63,7 @@ test('mini program paths, template handlers and native tabs resolve', () => {
   }
   for (const path of app.pages) {
     const page = loadPage(path.split('/')[1]);
+    JSON.parse(readFileSync(resolve(mini, `${path}.json`), 'utf8'));
     const wxml = readFileSync(resolve(mini, `${path}.wxml`), 'utf8');
     for (const [, handler] of wxml.matchAll(/\bbind\w+="(\w+)"/g)) {
       assert.equal(typeof page[handler], 'function', `${path} is missing ${handler}`);
