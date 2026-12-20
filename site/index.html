@@ -61,7 +61,7 @@ $('.stage').addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:tru
 $('.stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>50)select(current-Math.sign(dx))});
 $('.play').onclick=()=>{$('video').scrollIntoView({block:'center'});$('video').play().catch(()=>{})};
 for(let i=1;i<=87;i++){let star=document.createElement('i');star.style.cssText='left:'+i*61.803%100+'%;top:'+i*i*1.47%90+'%;opacity:'+(i%8)/12;$('.stars').append(star)}
-const links=[...document.querySelectorAll('.rail button')];links[0].dataset.src=#screen.src;
+const links=[...document.querySelectorAll('.rail button')];links[0].dataset.src=document.getElementById("screen").src;
 links.forEach((btn,i)=>btn.onclick=()=>{
  if(btn.getAttribute('aria-expanded')==='true')return;
  const y=btn.getBoundingClientRect().top;
@@ -76,4 +76,5 @@ function update(){let cost=0;meals.forEach((m,i)=>{cost+=prices[i]*qty[i];m.quer
 meals.forEach((m,i)=>m.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{qty[i]+=j?1:-1;update()}));
 $('.shuffle').onclick=()=>{const c=[0,1,2].filter(i=>qty[i]!==1||qty.reduce((a,b)=>a+b)>1);qty=[0,0,0];qty[c[Math.floor(Math.random()*c.length)]]=1;update()};update()
 </script></body></html>
+
 
