@@ -1,0 +1,9 @@
+const community=require('../../services/community');const {getCampus,list}=require('../../services/local');const {chinaDay}=require('../../services/records');const balance=require('../../services/balance');const {GROUPS,candidates,collect}=require('../../services/recommend');
+Page({data:{campus:{},groups:[],group:'',title:'下一餐搭配',items:[],loading:false,error:'',next:null,loaded:false},
+ onLoad(options={}){const campus=getCampus(),day=options.day||chinaDay();let result;try{result=balance.analyze(require('../../services/local').campusMeals(),day);}catch{result={suggestions:[]};}const groups=result.suggestions.map(s=>({id:s.id,name:GROUPS[s.id],text:s.text}));const group=groups.find(s=>s.id===options.group)||groups[0];this.raw=[];this.setData({campus,groups,group:group?.id||'',reason:group?.text||''});if(group)return this.load();},
+ choose(e){const group=this.data.groups.find(s=>s.id===e.currentTarget.dataset.id);if(!group)return;this.setData({group:group.id,reason:group.text,items:candidates(this.raw,group.id,this.data.campus.id)});},
+ async load(){if(this.data.loading||!this.data.group||(this.data.loaded&&!this.data.next))return;this.setData({loading:true,error:''});const run=(this.run||0)+1;this.run=run;try{const r=await collect(p=>community.call('dishes',p),this.data.campus.id,this.data.next,3);if(run!==this.run)return;this.raw=[...this.raw,...r.items];this.setData({items:candidates(this.raw,this.data.group,this.data.campus.id),next:r.next,loaded:true});}catch(e){if(run===this.run)this.setData({error:e.message||'加载失败，请重试'});}finally{if(run===this.run)this.setData({loading:false});}},
+ open(e){const dish=this.data.items.find(d=>d.id===e.currentTarget.dataset.id);if(dish){community.rememberDish(dish);wx.navigateTo({url:'/pages/dish/index?id='+encodeURIComponent(dish.id)});}},
+ browse(){wx.switchTab({url:'/pages/canteen/index'});},
+ onUnload(){this.run=(this.run||0)+1;}
+});

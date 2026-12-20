@@ -1,11 +1,81 @@
-<view class="screen">
-  <block wx:if="{{dish}}">
-    <view class="page-head"><text class="eyebrow">{{dish.location}}</text><text class="title" aria-role="heading">{{dish.name}}</text></view>
-    <image wx:if="{{dish.photo}}" class="dish-hero" src="{{dish.photo}}" mode="aspectFill" />
-    <button wx:else class="dish-hero dish-placeholder" bindtap="uploadPhoto">＋ 补一张菜品照</button>
-    <view class="group section"><view class="row"><text>价格</text><text class="price">{{dish.price === null ? '—' : '¥' + dish.priceText}}</text></view></view>
-    <button class="primary wide" bindtap="logMeal">记为一餐</button>
-    <view class="actions"><button class="secondary" bindtap="favorite">{{saved ? '取消收藏' : '收藏菜品'}}</button><button wx:if="{{dish.photo}}" class="secondary" bindtap="uploadPhoto">更新照片</button></view>
+<view class="screen detail">
+ <block wx:if="{{dish}}">
+  <view class="split"><text class="eyebrow">{{dish.location}}</text><button wx:if="{{kind==='window'}}" class="quiet small" bindtap="contribute">＋ 参与共建</button></view>
+  <view class="split headline"><text class="title row-main">{{dish.name}}</text><text class="price" wx:if="{{kind==='dish'}}">{{dish.price===null?'价格待补':'¥'+dish.priceText}}</text></view>
+  <button wx:if="{{ratingLoaded && rating.enabled}}" class="summary-link douban-bar" bindtap="toReviews">
+   <view class="douban-stars"><view wx:for="{{stars}}" wx:key="index" class="d-star d-{{item}}"><text class="d-bg">★</text><text wx:if="{{item!=='empty'}}" class="d-fg">★</text></view></view>
+   <text class="rank-score" wx:if="{{scoreVisible}}">{{scoreLabel}}<text class="small"> / 10</text></text>
+   <text class="small">{{scoreVisible ? (rating.count || 0) + ' 人评价' : (rating.count ? rating.count + ' 人评分（满5人且≥7分公开）' : '暂无评分')}}</text><text class="pill">{{rating.canRate===false?'看评价':'写评价'}}</text><view class="right-caret"/>
+  </button>
+  <view wx:elif="{{!ratingLoaded}}" class="rating-space"/>
+  <image wx:if="{{dish.photo}}"  src="{{dish.photo}}" class="dish-hero {{kind==='window'?'window-hero':''}} {{preparing?'morph-wait':arrival?'morph-in':''}}" style="{{arrival}}" id="food-{{dish.id}}" mode="{{kind==='window'?'aspectFit':'aspectFill'}}" bindtap="previewPhoto"/>
+  <button wx:elif="{{kind!=='venue'}}" class="photo-space photo-slot" bindtap="offerPhoto">
+   <view class="viewfinder-frame {{preparing?'morph-wait':arrival?'morph-in':''}}" style="{{arrival}}"><view class="fan-photo"><image class="camera-symbol" mode="aspectFit" src="/assets/fan-camera.png"/><view class="fan-add"/></view></view>
+   <text class="upload-title">{{kind==='window'?(nonFood?'上传店铺主图':'上传窗口主图'):(nonFood?'上传项目主图':'上传菜品主图')}}</text>
+  </button>
+  <text wx:if="{{dish.referenceImage}}"  class="row-note">参考照片 · {{dish.photoCredit}}</text>
+  <view wx:if="{{dish.activity}}" class="event"><view class="split"><text class="row-title row-main">{{dish.activity.title}}</text><text class="small" wx:if="{{endDate}}">至 {{endDate}}</text></view><text>{{dish.activity.body}}</text></view>
+  <block wx:if="{{kind==='dish'}}">
+   <view class="split"><button wx:if="{{dish.photo}}" class="quiet small" bindtap="uploadPhoto">更新照片</button><button wx:if="{{!nonFood}}" class="quiet small" bindtap="compareDish">同款比价 <view class="right-caret"/></button></view>
+   <button wx:if="{{!nonFood && dish.price!==null && dish.campusId===plate.campusId}}" class="primary wide" data-id="{{dish.id}}" bindtap="addPlate">{{flying?'已加入':'＋ 加入餐盘'}}</button>
+   <button wx:if="{{dish.windowId}}" class="row" bindtap="openWindow"><text class="row-main">{{dish.windowLabel || dish.windowName}}</text><text class="pill">{{nonFood?'进店看看':'查看菜单'}}</text><view class="right-caret"/></button>
+   <view class="actions"><button wx:if="{{!nonFood}}" class="secondary" bindtap="logMeal">记一餐</button><button class="secondary save {{saved?'marked':''}}" bindtap="favorite"><view class="bookmark"><view/></view>{{saved?'已收藏':'收藏'}}</button></view>
   </block>
-  <view wx:else class="empty">{{loading ? '正在载入' : '这道菜暂不可查看'}}</view>
-</view>
+  <view class="detail-pack {{loading?'pending-pack':'ready-pack'}}" wx:if="{{kind==='window'}}">
+   <view class="split section"><view class="section-head-left"><text class="section-title">{{nonFood?'服务项目':dish.venueKind==='水果店'?'在售水果':'窗口菜单'}}</text><text class="menu-count" wx:if="{{menu.length}}">共 {{menu.length}} 项</text></view><button wx:if="{{dish.photo}}" class="quiet small" bindtap="windowPhoto">更换主图</button></view>
+   <label wx:if="{{showSearch}}" class="search-line"><view class="search-glyph"/><input value="{{query}}" bindinput="searchMenu" placeholder="{{nonFood?'搜索店内项目':'搜索这家菜单'}}"/></label>
+   <view wx:if="{{menuBusy && !menu.length}}" class="skeleton-grid"><view wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this" class="bone"/></view>
+   <view wx:elif="{{menu.length}}" class="products">
+    <view wx:for="{{menu}}" wx:key="id" class="product-wrap"><button class="product" id="food-{{item.id}}" data-id="{{item.id}}" bindtap="openItem">
+     <image class="product-photo {{backTile.id===item.id?'morph-in':''}}" style="{{backTile.id===item.id?backTile.params:''}}" wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill"/>
+     <view wx:else class="symbol product-photo tone-{{index%3}}"><image src="/assets/felt-tray.png" mode="aspectFit"/></view>
+     <text class="product-name">{{item.name}}</text><view class="split"><text class="price">{{item.price===null?'待补价':'¥'+item.priceText}}</text><text class="small" wx:if="{{item.score>=7}}">★ {{item.score}}</text></view>
+    </button><button wx:if="{{!nonFood && item.price!==null && item.price!==undefined && item.campusId===plate.campusId}}" class="dish-add {{flying===item.id?'tapped':''}}" data-id="{{item.id}}" catchtap="addPlate" aria-label="添加{{item.name}}到餐盘">{{flying===item.id?'✓':'＋'}}</button></view>
+   </view>
+   <view class="empty" wx:if="{{!menu.length && !menuBusy}}">{{menuBusy?'正在加载…':menuError || (query?'换个词试试':'暂未收录，可在上方参与共建')}}</view>
+   <button class="secondary wide" wx:if="{{menuError}}" disabled="{{menuBusy}}" bindtap="moreMenu">重试</button>
+  </view>
+  <view class="section reviews {{loading?'pending-pack':'ready-pack'}}" id="reviews" wx:if="{{ratingLoaded && rating.enabled}}">
+   <view class="split"><text class="section-title">同学评价</text><text wx:if="{{rating.canRate===false}}" class="small muted">当前仅可回复</text></view>
+   <block wx:if="{{rating.canRate!==false}}">
+    <view wx:if="{{rating.merchantLabel}}" class="merchant-tag">{{rating.merchantLabel}}</view>
+    <view class="taste-meter cloud-panel">
+     <view class="split taste-top"><text>{{score?scoreHints[score]:'给个分吧'}}</text><view class="taste-readout"><text wx:if="{{score}}" class="taste-value">{{score}}</text><text>{{score?' / 10':'点按或滑动'}}</text></view></view>
+     <view class="score-pills {{scrubbing?'rubbing':''}}" bindtouchstart="beginScore" catchtouchmove="moveScore" bindtouchend="endScore" bindtouchcancel="cancelScore">
+      <view class="taste-line"><view style="transform:scaleX({{score?(score-1)/9:0}})"/></view>
+      <button wx:for="{{scores}}" wx:key="*this" data-score="{{item}}" aria-label="{{item}}分" class="{{score===item?'selected':score>item?'lit':''}}" bindtap="selectScore"><view class="taste-node"/><text>{{item}}</text></button>
+      <view class="taste-cursor" style="transform:translateX({{score?(score-1)*100:450}}%)"><image src="{{score>=9?'/assets/fan-wave.png':score>=7?'/assets/fan-wave.png':'/assets/fan-inspect.png'}}" mode="aspectFit"/></view>
+     </view>
+    </view>
+   <view class="compose" wx:if="{{score}}"><textarea class="review-input" disabled="{{ratingBusy}}" value="{{comment}}" bindinput="inputComment" maxlength="300" placeholder="{{nonFood?'说说服务和价格吧（选填）':'写下你的感受（选填）'}}"/>
+   <view class="review-foot"><button class="byline {{anonymous?'private':''}}" bindtap="toggleAuthor" aria-role="checkbox" aria-checked="{{anonymous}}" disabled="{{naming||ratingBusy}}"><view class="anonymous-check"><view wx:if="{{anonymous}}"/></view><text>匿名</text></button><text>{{comment.length}} / 300</text></view>
+   <button class="primary wide" bindtap="submitRating" disabled="{{!score || ratingBusy || naming}}">{{ratingBusy?'提交中…':'发布'}}</button>
+   </view>
+   </block>
+   <text class="form-error" wx:if="{{rateError}}">{{rateError}}</text>
+   <view wx:for="{{rating.reviews}}" wx:key="id" class="row conversation">
+    <view class="row-main">
+     <view class="split identity"><image wx:if="{{item.author&&item.avatar}}" class="profile-face" mode="aspectFill" src="{{item.avatar}}"/><view wx:elif="{{item.author}}" class="initial-face">{{item.initial}}</view><image wx:else mode="aspectFit" src="/assets/fan-inspect.png"/><view class="row-main"><text class="row-note">{{item.author || (item.merchantLabel ? '匿名工作人员' : '匿名同学')}}</text><text class="review-time">{{item.date}}</text></view><view class="personal-score" wx:if="{{item.score}}">{{item.score}}<text> 分</text></view><button class="quiet small" data-id="{{item.id}}" bindtap="report">举报</button></view>
+     <view class="merchant-tag" wx:if="{{item.merchantLabel}}">{{item.merchantLabel}}</view>
+     <text class="remark-text">{{item.comment}}</text>
+     <view class="thread" wx:if="{{item.replies && item.replies.length}}">
+      <view class="response" wx:for="{{item.replies}}" wx:for-item="response" wx:key="id"><view class="row-main"><text class="response-author">{{response.author}}</text><text>{{response.comment}}</text></view><button class="quiet small" data-id="{{item.id}}" data-reply="{{response.id}}" bindtap="report">举报</button></view>
+     </view>
+     <button class="reply-link" bindtap="reply" data-id="{{item.id}}"><view class="reply-tail"/>{{replyTo===item.id?'收起':'回复'}}</button>
+     <view class="composer" wx:if="{{replyTo===item.id}}">
+      <textarea disabled="{{replyBusy}}" value="{{replyDraft}}" class="reply-field" bindinput="typeReply" maxlength="160" focus="{{true}}" cursor-spacing="90" placeholder="说说你的想法"/>
+      <view class="split"><text class="small muted">{{rating.replyAs || '匿名同学'}} · {{replyDraft.length}}/160</text><button class="primary" disabled="{{!replyDraft || replyBusy}}" bindtap="sendReply">{{replyBusy?'发送中…':'发送回复'}}</button></view>
+      <text wx:if="{{replyError}}" class="form-error">{{replyError}}</text>
+     </view>
+    </view>
+   </view>
+   <button wx:if="{{rating.nextReview}}" class="quiet wide" bindtap="moreReviews" disabled="{{reviewsBusy || ratingBusy}}">{{reviewsBusy?"加载中…":"更多评价"}}</button>
+   <view wx:if="{{!rating.reviews.length && (!score || rating.canRate===false) && !rating.nextReview}}" class="empty">暂无文字评价</view>
+  </view>
+  <view wx:if="{{plate.count&&!nonFood}}" class="dock-space"/><button wx:if="{{plate.count&&!nonFood}}" class="tray-dock {{flying?'dock-jump':''}}" bindtap="viewTray"><image src="/assets/felt-tray.png" mode="aspectFit"/><text>餐盘 · {{plate.count}} 份</text><text>¥{{plate.amount}}</text><view class="right-caret"/></button>
+  <text class="form-error" wx:if="{{rateError && !rating.enabled}}">{{rateError}}</text>
+  <button wx:if="{{rateError && !rating.enabled}}" class="secondary wide" bindtap="loadRating">重试</button>
+ </block>
+ <view wx:elif="{{loading}}" class="detail-skeleton"><view class="bone"/><view class="bone"/><view class="bone"/></view>
+ <view wx:else class="empty">{{loading?'正在加载…':rateError || '内容已下架或暂不可用'}}</view>
+<image wx:if="{{moving}}" class="moving-tile {{moving.fly?'drop-in':''}}" style="{{moving.vars}}" src="{{moving.src}}" mode="aspectFill"/></view>

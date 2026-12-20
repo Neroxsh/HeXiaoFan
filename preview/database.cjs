@@ -18,17 +18,22 @@ function openStore(file) {
       Object.entries(filter).every(([key, value]) => item[key] === value));
     return {
       async get(name, id) { return structuredClone(collection(name)[id] || null); },
+      async remove(name, id) { delete collection(name)[id]; },
       async put(name, id, value) {
         const data = read();
         data[name] ??= {};
         data[name][id] = structuredClone(value);
       },
       async count(name, filter) { return match(name, filter).length; },
-      async list(name, filter, { limit, cursor, contains, offset = 0, descending, ranking }) {
+      async list(name, filter, { limit, cursor, contains, offset = 0, descending, ranking, approvals, byTime, boundary }) {
         const rows = match(name, filter).filter((item) =>
           (!contains || item.search.includes(contains)) && (!cursor || (descending ? item.id < cursor : item.id > cursor))
         );
-        rows.sort((a, b) => (ranking ? b.count - a.count : 0) || (descending ? b.id.localeCompare(a.id, 'en') : a.id.localeCompare(b.id, 'en')));
+        if(byTime){
+          const order=(a,b)=>b.updatedAt-a.updatedAt||b.id.localeCompare(a.id,'en');
+          return structuredClone(rows.filter(r=>!boundary||order(r,boundary)>0).sort(order).slice(0,limit));
+        }
+        rows.sort((a, b) => (approvals ? b.reviewedAt-a.reviewedAt : ranking ? b.count - a.count : 0) || (descending ? b.id.localeCompare(a.id, 'en') : a.id.localeCompare(b.id, 'en')));
         return structuredClone(rows.slice(offset, offset + limit));
       }
     };

@@ -1,0 +1,21 @@
+.campus-charts .charts-mast{position:relative;padding:20px 20px 18px;display:flex;align-items:center;margin:8px 0 18px;border-radius:22px}
+.charts-mast .title{font-size:27px;margin-top:4px}.charts-mast .eyebrow{font-size:13px}
+.laureate{position:absolute;right:5%;width:97px;height:99px;bottom:4px;animation:winCup .56s var(--spring)}
+@keyframes winCup{from{opacity:0;transform:rotate(10deg) translateY(12px)}to{opacity:1;transform:none}}
+.board-scroll{white-space:nowrap;display:block;margin:14px 0 16px;width:100%}
+.board-options{display:inline-flex;gap:7px;padding:0 0 4px;min-width:100%}
+.board-choice{display:flex;flex:1 0 auto;gap:4px;font-size:13px;font-weight:510;border-radius:13px;background:#fff;color:#4d5a76;padding:6px 10px;min-height:41px;transition:background-color .23s}
+.board-choice image{width:26px;height:26px;transition:transform .27s var(--spring)}
+.board-choice.picked{background:#dfe8ff;color:#1b325f;font-weight:660}.board-choice.picked image{transform:rotate(-6deg) scale(1.11)}
+.chart-caption{color:#727d91;font-size:11px;margin:10px 0 2px}.chart-caption .section-title{color:#162032}
+.rank-entry{padding:14px 0;gap:10px;min-height:82px;animation:softRise .29s backwards}
+.rank-entry .row-title{font-size:16px;font-weight:640}.rank-entry .row-note{font-size:12px;line-height:1.5;margin-top:4px}
+.rank-num{font-size:15px;font-weight:700;color:#8590a3;font-variant-numeric:tabular-nums}.place-0{color:#b66a18}.place-1{color:#607396}.place-2{color:#a47351}
+.rank-toy{width:48px;height:46px;flex:none}.rank-meta{position:relative;display:flex;align-items:flex-end;flex-direction:column;flex:none;gap:2px}
+.rank-value{font-size:21px;font-weight:730;color:#af5b23;letter-spacing:-.5px}.support{font-size:11px;color:#637085}.chart-price{font-size:12px;font-weight:530}
+@media(max-width:350px){.rank-entry{gap:7px}.rank-toy{width:38px}.rank-entry .row-title{font-size:15px}.charts-mast .title{font-size:24px}}
+
+.campus-charts .chart-body .rank-entry{animation:easeInPlace .4s cubic-bezier(.24,.72,.3,1) backwards}
+.chart-bones .bone{height:74px;margin:10px 0}
+.campus-charts .board-choice image{transition:transform .45s cubic-bezier(.15,.85,.28,1.2)}
+.campus-charts .board-choice.picked image{transform:translateY(-2px) rotate(-4deg)}

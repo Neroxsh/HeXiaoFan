@@ -1,0 +1,1 @@
+{"name":"xingfantuan","compatibility_date":"2026-01-01","assets":{"directory":"./site"},"routes":[{"pattern":"xingfantuan.xingshihao.site","custom_domain":true}],"workers_dev":false}

@@ -1,0 +1,38 @@
+<view class="screen palette mates">
+ <view class="pair-head">
+  <text class="eyebrow">{{campus.name}} · 饭搭子</text>
+  <text class="title">{{status==='result'?(items.length?'都想吃这几道':'没选到同一道'):status==='waiting'?'等饭搭子选好':status==='closed'?'邀请已结束':status==='opening'?'打开邀请':'一起吃什么？'}}</text>
+  <image mode="aspectFit" src="{{status==='result'?'/assets/fan-love.png':'/assets/fan-duo.png'}}"/>
+ </view>
+ <block wx:if="{{status==='new'||status==='choose'}}">
+  <button class="row return-pair" wx:if="{{status==='new'&&previous}}" bindtap="resume" disabled="{{busy}}">查看上一次邀请 <view class="right-caret"/></button>
+  <view class="segments" wx:if="{{status==='new'}}"><button wx:for="{{budgets}}" wx:key="*this" data-n="{{item}}" bindtap="budget" class="{{item===budget?'on':''}}">{{item?'¥'+item/100:'不限'}}</button></view>
+  <view class="split"><text class="section-title">选你想吃的</text><button wx:if="{{status==='new'&&(next||canShuffle)}}" bindtap="another" class="quiet small" disabled="{{busy}}">换一批</button><text wx:else class="muted small">可多选</text></view>
+  <view class="ballot">
+   <button wx:for="{{items}}" wx:key="id" class="ballot-dish {{item.selected?'picked':''}}" data-i="{{index}}" bindtap="select" aria-label="{{item.name}}{{item.selected?'已选中':''}}">
+    <view class="split"><text class="pair-price">¥{{item.priceText}}</text><view class="check">{{item.selected?'✓':''}}</view></view>
+    <text class="row-title">{{item.name}}</text><text class="row-note">{{item.windowLabel || item.windowName}} · {{item.venueName}}</text>
+   </button>
+  </view>
+  <view wx:if="{{items.length<2&&!busy&&!error}}" class="empty">候选不足两道，换个预算试试</view>
+  <text wx:if="{{status==='new'&&previous}}" class="row-note">新邀请会替换上一次邀请</text>
+  <view class="commit"><button class="primary wide" bindtap="send" disabled="{{!picked.length||busy||items.length<2}}">{{busy?'加载中…':status==='new'?'生成邀请':'揭晓共同选择'}}{{picked.length?' · '+picked.length:''}}</button></view>
+ </block>
+ <view wx:if="{{status==='waiting'}}" class="invitation">
+  <image mode="aspectFit" src="/assets/fan-wave.png"/>
+  <text class="section-title">只差一个人了</text>
+  <text class="row-note">首位提交的好友加入 · {{until}} 截止</text>
+  <button class="primary wide" open-type="share">发给微信好友</button>
+  <button class="secondary wide" disabled="{{busy}}" bindtap="refresh">{{busy?'刷新中…':'查看结果'}}</button>
+  <button class="quiet small wide" bindtap="cancel" disabled="{{busy}}">结束邀请</button>
+ </view>
+ <block wx:if="{{status==='result'}}">
+  <view class="match-faces"><image src="/assets/fan-wave.png"/><image src="/assets/fan-map.png"/></view>
+  <button class="row" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="open"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.location}}</text></view><text class="price">¥{{item.priceText}}</text><view class="right-caret"/></button>
+  <button class="secondary wide again" bindtap="again">再选一轮</button>
+  <button wx:if="{{host}}" class="quiet small wide" bindtap="cancel" disabled="{{busy}}">结束邀请</button>
+ </block>
+ <view wx:if="{{error}}" class="form-error">{{error}}</view>
+ <button class="quiet wide" wx:if="{{status==='closed'||error}}" bindtap="again">重新发起</button>
+ <button wx:if="{{error&&status==='opening'}}" class="quiet wide" bindtap="refresh">重试</button>
+</view>

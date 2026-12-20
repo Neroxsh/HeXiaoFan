@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>饭小团 · 试一试</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 26% 38%,#faeee0,transparent 39%),linear-gradient(145deg,#e8f2fb,#f5f6f9 78%);color:#18242a;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;gap:7vw}aside{max-width:270px}h1{font:720 42px system-ui,sans-serif;margin:8px 0 4px;letter-spacing:-1px}aside img{width:125px;height:125px;display:block;margin:0 0 0 -8px}p{font-size:15px;margin:6px 0 14px}small{color:#646c75}a{display:inline-block;margin-top:28px;color:#1e6856;font-weight:600;text-decoration:none;font-size:14px}a{color:inherit}iframe{border:0;width:390px;height:min(95vh,844px);background:#f8f9fa;box-shadow:0 12px 50px #233f3422;border-radius:14px}@media(max-width:760px){aside{display:none}iframe{width:100%;height:100dvh;border-radius:0}}#update{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:11px 19px;white-space:nowrap;border:0;border-radius:24px;font:600 14px system-ui;color:white;background:#283349;box-shadow:0 4px 16px #18244024;cursor:pointer}#version{font-size:12px;display:block;color:#62708a;margin-top:4px}</style>
+<aside><img id="mascot" alt="饭团"><h1>饭小团<span style="color:#138564">.</span></h1><p>校园美食与生活</p><small>离线体验 · 示例数据</small><span id="version"></span><a href="../../preview/index.html">浏览所有页面　→</a></aside>
+<iframe title="饭小团本地交互体验"></iframe>
+<button id="update" hidden></button>
+<script>
+  const frame = document.querySelector('iframe');
+  const update = document.querySelector('#update');
+  const label = document.querySelector('#version');
+  let active = '', checking = false;
+  function loadPreview(revision) {
+    active = revision;
+    frame.src = 'app.html?v=' + revision;
+    document.querySelector('#mascot').src = '../../apps/miniprogram/assets/fan-wave.png?v=' + revision;
+    label.textContent = '毛毡校园 · ' + revision.slice(0, 6);
+    document.title = '饭小团 · 毛毡校园 ' + revision.slice(0, 6);
+    update.hidden = true;
+  }
+  function checkRevision() {
+    if ((document.hidden && active) || checking) return;
+    checking = true;
+    const script = document.createElement('script');
+    script.src = 'build.js?check=' + Date.now();
+    script.onload = script.onerror = () => {
+      checking = false;
+      script.remove();
+      const revision = window.hxfRevision;
+      if (!/^[a-f0-9]{12}$/.test(revision)) {
+        if (!active) {
+          update.textContent = '重新载入预览';
+          update.onclick = checkRevision;
+          update.hidden = false;
+        }
+      } else if (!active) {
+        loadPreview(revision);
+      } else if (active !== revision) {
+        // Keep edits intact until the viewer explicitly reloads.
+        update.textContent = '预览有更新，点击重新载入';
+        update.onclick = () => loadPreview(revision);
+        update.hidden = false;
+      }
+    };
+    document.head.append(script);
+  }
+  checkRevision();
+  window.addEventListener('pageshow', checkRevision);
+  window.addEventListener('focus', checkRevision);
+  document.addEventListener('visibilitychange', checkRevision);
+  setInterval(checkRevision, 10000);
+</script></html>

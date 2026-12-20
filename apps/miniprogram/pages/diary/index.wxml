@@ -1,39 +1,48 @@
-<view class="screen">
-  <view class="page-head">
-    <text class="title" aria-role="heading">记餐</text>
-    <text class="muted small">记下吃了什么，也可以记下花了多少。</text>
-  </view>
-  <picker mode="date" value="{{day}}" start="2000-01-01" end="{{today}}" bindchange="changeDay">
+<view class="screen journal {{direction}}">
+ <view class="split diary-title"><view><text class="title">饮食手帐</text><text class="row-note">仅保存在本机</text></view><button class="trip-link" data-mode="map" bindtap="atlas"><image mode="aspectFit" src="/assets/fan-map.png"/><text>我的足迹</text><view class="right-caret"/></button></view>
+ <view class="dates glide-body {{gliding?'tracking':''}}" style="{{glideStyle}}" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel">
+  <button wx:for="{{dates}}" wx:key="day" data-day="{{item.day}}" bindtap="goDay" class="{{item.day===day?'selected':''}}">
+   <text>{{item.weekday}}</text><text>{{item.label}}</text><view class="{{item.logged?'dot':''}}"/>
+  </button>
+ </view>
+  <view class="health-surface"><view class="split day-head"><picker mode="date" value="{{day}}" start="2000-01-01" end="{{today}}" bindchange="changeDay">
     <view class="row day-select" aria-label="选择记餐日期，当前{{day}}">
       <text>{{day === today ? '今天 · ' + day : day}}</text>
-      <text class="chevron" aria-hidden="true">⌄</text>
+      <view class="down-caret" aria-hidden="true"/>
     </view>
   </picker>
-  <view class="summary" aria-label="当日记录汇总">
-    <view class="metric"><text class="metric-label">记录</text><text class="metric-value">{{summary.count}} 餐</text></view>
-    <view class="metric"><text class="metric-label">已记餐费</text><text class="metric-value">{{summary.spent === '—' ? '—' : '¥' + summary.spent}}</text></view>
-    <view class="metric"><text class="metric-label">已记热量</text><text class="metric-value">{{summary.calories === '—' ? '—' : summary.calories + ' kcal'}}</text></view>
+    <text wx:if="{{receipt}}" class="log-seal">已记下</text>
+    <button wx:elif="{{day!==today}}" class="quiet small" data-day="{{today}}" bindtap="goDay">回到今天</button>
   </view>
-  <button class="primary wide" bindtap="addMeal">＋ 手动记一餐</button>
-  <view class="section">
-    <view class="section-head"><text class="section-title" aria-role="heading">餐食记录</text></view>
+  <view class="split nutrition-ledger">
+    <view class="ledger-stats">
+      <view><text class="small muted">已记餐数</text><view class="health-number">{{summary.count}} <text class="health-unit">餐</text></view></view>
+      <view><text class="small muted">已记餐费 · 元</text><view class="health-number spent {{summary.spent.length>6?'long-number':''}}">{{summary.spent}}</view></view>
+    </view>
+    <view class="diet-orbit" wx:if="{{grams}}" style="background-image:conic-gradient(#798fd0 0% {{first}}%,#e4ab50 {{first}}% {{second}}%,#d47554 {{second}}% 100%)"><view><text>克数</text><text>占比</text></view></view><image wx:else src="/assets/fan-lunch.png" mode="aspectFit" class="meal-art"/></view>
+  <view wx:if="{{macros.known}}" class="macro-row {{grams?'has-chart':''}}"><view><text class="muted small">蛋白质</text><text class="macro-value">{{macros.known ? macros.protein + 'g' : '—'}}</text></view><view><text class="muted small">碳水</text><text class="macro-value">{{macros.known ? macros.carbs + 'g' : '—'}}</text></view><view><text class="muted small">脂肪</text><text class="macro-value">{{macros.known ? macros.fat + 'g' : '—'}}</text></view></view><text wx:if="{{macros.partial && macros.known}}" class="small muted">部分餐食暂无营养数据</text>
+  </view>
+  <view class="actions"><button class="primary" bindtap="scanMeal"><image src="/assets/ui-food.png"/>食物记餐</button><button class="secondary" bindtap="addMeal">＋ 手动记餐</button></view>
+  <view class="section health-surface">
+    <view class="section-head"><text class="section-title" aria-role="heading">餐食记录</text><button wx:if="{{undoable}}" class="quiet small" bindtap="undo">已删除 · 撤销</button></view>
+    <button class="repeat" wx:if="{{repeatId}}" bindtap="repeatMeal"><text class="row-main">上次 · {{repeatName}}</text><text>再记一份  ＋</text></button>
     <view class="group">
       <button wx:for="{{summary.rows}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="editMeal">
-        <view class="row-main">
-          <text class="row-title">{{item.name}}</text>
+        <image wx:if="{{item.photo}}" class="menu-photo" src="{{item.photo}}" mode="aspectFill"/><view class="row-main">
+          <text class="row-title meal-name">{{item.displayName || item.name}}</text>
           <text class="row-note">{{item.type}} · {{item.campusName}}</text>
         </view>
         <view class="record-values">
           <text class="price">{{item.amountLabel}}</text>
-          <text wx:if="{{item.caloriesLabel}}" class="row-note">{{item.caloriesLabel}}</text>
+          <text wx:if="{{item.portion}}" class="row-note">{{item.portion}}</text>
         </view>
         <text class="chevron" aria-hidden="true">›</text>
       </button>
-      <view wx:if="{{!summary.rows.length}}" class="empty">暂无记餐</view>
+      <view wx:if="{{!summary.rows.length}}" class="empty">当天暂无记录</view>
     </view>
   </view>
-  <view class="section ai-card">
-    <text class="row-title">AI 拍照估算热量</text>
-    <text class="badge">Coming Soon</text>
-  </view>
+<view class="section balance-section health-surface"><view class="section-head"><text class="section-title">膳食多样性</text><text class="small muted">近7日 · {{balance.days}}天有记录</text></view><view class="food-groups"><view wx:for="{{balance.coverage}}" wx:key="id" class="food-group"><text>{{item.name}}</text><view class="group-meter"><view style="width:{{item.width}}%"></view></view><text class="muted small">{{item.days}}天</text></view></view><text class="small muted"></text><view wx:if="{{balance.suggestions.length}}" class="next-meal"><text class="section-title">下一餐搭配</text><button wx:for="{{balance.suggestions}}" wx:key="id" class="row" data-group="{{item.id}}" bindtap="findFood"><view class="row-main"><text>{{item.text}}</text><text class="row-note">查看本校菜单</text></view><text class="chevron">›</text></button></view><view wx:elif="{{!balance.eligible}}" class="small muted balance-note">记满两天、三餐后查看搭配建议。</view></view>
+  <view wx:if="{{plans.length}}" class="section"><text class="section-title">今天想吃</text><view class="group"><view wx:for="{{plans}}" wx:key="meal" class="row"><view class="row-main"><text>{{item.meal}} · {{item.displayName || item.name}}</text><text class="row-note">{{item.windowName}}</text></view><button class="quiet" data-meal="{{item.meal}}" bindtap="cancelPlan">取消</button></view></view></view>
+  <view class="section health-surface"><view class="section-head"><text class="section-title">近 7 日记餐</text><button class="quiet small" bindtap="atlas">饮食月报 <view class="right-caret"/></button></view><view class="chart-meta"><text>单位 · 餐</text><text></text></view><view class="bars"><view wx:for="{{week}}" wx:key="day" class="barcol" data-day="{{item.day}}" bindtap="goDay"><text class="barvalue">{{item.count || '—'}}</text><view class="bartrack"><view wx:if="{{item.count}}" class="barfill" style="height:{{item.height}}%"></view><view wx:else class="barzero"></view></view><text class="barlabel">{{item.label}}</text></view></view></view>
 </view>
+<view wx:if="{{applause}}" class="approval-burst"><view wx:for="{{applause.petals}}" wx:key="id" class="approval-petal" style="{{item.style}}"/><view class="approval-toast"><image src="/assets/scene-champion.png" mode="aspectFit"/><view>共建已通过<text>{{applause.title}}</text></view></view></view>

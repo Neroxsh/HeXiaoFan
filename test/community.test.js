@@ -4,7 +4,6 @@ const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { handler } = require('../cloudfunctions/campus/domain');
-const { parseMenu } = require('../cloudfunctions/campus/menu-ocr');
 const { openStore } = require('../preview/database.cjs');
 
 function controls(t) {
@@ -24,10 +23,8 @@ test('corrected results stay private until approval and produce a ranked contrib
   await Promise.all([student({ action: 'login' }), other({ action: 'login' }), admin({ action: 'login' })]);
   const { path } = await student({ action: 'ticket' });
   const fileID = 'cloud://test/' + path;
-  await assert.rejects(other({ action: 'recognize', fileID }), /上传文件无效/);
-  const { rows } = await student({ action: 'recognize', fileID });
-  assert.equal(rows[0].name, '番茄鸡蛋饭');
   const submission = request('submit', { kind: 'menu', fileID, ...scope, rows: [{ name: '番茄炒蛋盖饭', price: '12' }] });
+  await assert.rejects(other(submission), /上传文件无效|无效|过期/);
   const { id } = await student(submission);
   assert.equal((await student(submission)).id, id);
   assert.equal((await student(request('dishes', scope))).items.length, 0);
@@ -67,9 +64,15 @@ test('new venues can pass review and merchants are restricted to their approved 
     windowName: '三号门店', fileID: 'cloud://test/' + file.path, rows: [{ name: '测试菜', price: '12' }] }), /自己窗口/);
 });
 
-test('OCR groups adjacent text boxes into editable names and prices', () => {
-  const box = (text, x, y) => ({ text, box: [[x,y],[x+10,y],[x+10,y+16],[x,y+16]] });
-  assert.deepEqual(parseMenu([
-    box('今日菜单', 20, 10), box('番茄鸡蛋饭', 30, 40), box('11.50 元', 220, 40), box('拌面 9 元', 30, 70)
-  ]), [{ name: '番茄鸡蛋饭', price: '11.5' }, { name: '拌面', price: '9' }]);
+test('a numbered window admits four distinct workers, then refuses the fifth',async t=>{
+ const call=controls(t),admin=call('admin');
+ await admin({action:'login'});
+ for(let i=0;i<5;i++){
+   const user=call('worker'+i);await user({action:'login'});
+   const {path}=await user({action:'ticket'});
+   const {id}=await user({action:'submit',kind:'merchant',campusId:'jinming',venueId:'beiyuan',floor:'一楼',windowName:'4号窗口 · 早餐',fileID:'cloud://test/'+path});
+   const request=admin({action:'review',id,verdict:'approved'});
+   if(i<4)await request;else await assert.rejects(request,/4 位/);
+ }
+ await assert.rejects(admin({action:'adminCatalog',op:'addWindow',campusId:'jinming',venueId:'beiyuan',floor:'一楼',windowName:'04号窗口 · 其他'}),/编号/);
 });

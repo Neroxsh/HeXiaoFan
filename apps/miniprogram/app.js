@@ -1,5 +1,7 @@
+const config = require('./services/config');
 App({
-  onLaunch() {
-    try { if (wx.cloud) wx.cloud.init({ traceUser: false }); } catch {}
+  globalData:{},
+  onLaunch(){
+    if(wx.cloud)wx.cloud.init({env:config.envId,traceUser:false});
   }
 });

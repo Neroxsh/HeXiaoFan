@@ -1,3 +1,86 @@
-.account-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.account-line .primary { min-height: 44px; }
-.account-line .quiet { font-size: 13px; }
+/* V0.7.1 illustrated campus profile */
+.profile-page{padding:0 16px 30px;max-width:660px;background:#f7f6f1}
+.profile-banner{position:relative;height:166px;overflow:hidden;margin:0 -16px;background:#e3ecdc}
+.profile-banner image{display:block;width:100%;height:100%;object-fit:cover}
+.banner-copy{position:absolute;left:22px;top:27px;width:57%;color:#254c37}
+.banner-kicker{display:block;font-size:11px;letter-spacing:1.1px;color:#496b50}
+.banner-copy .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:34px;font-weight:750;letter-spacing:2px;line-height:1.15;margin:10px 0 5px;color:#244d37}
+.banner-sub{font-size:13px;color:#46624d;letter-spacing:.8px}
+.account-line{position:relative;z-index:2;display:flex;align-items:center;gap:10px;margin:-22px 0 8px;min-height:74px;padding:6px 0 0}
+.profile-mark{width:72px;height:72px;flex:none;border:3px solid #f7f6f1;border-radius:50%;background:#e7efdd;box-shadow:0 2px 7px #3b503516;overflow:hidden}
+.profile-mark image{width:44px;height:44px}
+.account-line .row-main{padding-top:17px}.account-name{display:block;font-size:20px;font-weight:720;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-label{font-size:11px;color:#59735a;background:#e7eddd;display:inline-block;padding:1px 7px;border-radius:4px;margin-top:4px}
+.edit-button{border:1px solid #d5d9cb;border-radius:20px;color:#53634e;min-height:31px;font-size:12px;padding:5px 10px;white-space:nowrap;margin-top:15px;flex:none}
+.account-line .primary{min-height:35px;font-size:13px;margin-top:12px}
+.profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fffefa;border-radius:12px;padding:8px 0;border:1px solid #e8e6dc;margin:10px 0 12px}
+.profile-stats button{flex-direction:column;gap:4px;padding:6px 1px;font-size:23px;font-weight:720;color:#2c3b30;line-height:1.3;position:relative}
+.profile-stats button+button:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;background:#eeede6}
+.profile-stats .small{font-size:11px;font-weight:400;white-space:nowrap;color:#797e71}
+.profile-level{display:flex;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(110deg,#fff1d7,#f9e9ca 72%,#f5e1bd);border:1px solid #eee1c4;border-radius:12px;color:#755226}
+.level-main{flex:1;min-width:0}.level-kicker{display:block;font-size:11px;letter-spacing:.4px;color:#97672b}.level-name{display:block;font-size:19px;font-weight:720;margin:2px 0 8px}.level-track{height:6px;background:#e8d4ad;border-radius:8px;overflow:hidden}.level-fill{height:100%;background:linear-gradient(90deg,#80a265,#aac081);border-radius:8px}.level-tip{display:block;font-size:11px;color:#987642;margin-top:6px}.level-art{width:68px;height:68px;flex:none}
+.profile-page .section{margin-top:18px}.profile-page .section-title{display:block;font-size:17px;letter-spacing:.1px;margin:0 0 8px;color:#313e32}.profile-page .section-head{margin-bottom:0}.profile-page .surface-group,.profile-page .group{background:#fffefa;border:1px solid #e9e7df;border-radius:12px;padding:0 13px}.profile-page .row{min-height:55px;padding:9px 0;gap:9px}.profile-page .row+.row{border-top:1px solid #efeee8}.list-icon{width:30px;height:30px;flex:none}.shortcuts .row-main{font-size:14px;font-weight:550}.shortcuts .row-title{font-weight:550}.shortcut-value{max-width:43%;font-size:12px;color:#81857a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-page .right-caret,.profile-page .chevron{border-color:#a5a89e}.profile-page .row-note{font-size:11px}.profile-page .empty{padding:20px 0}.profile-page .form-error{padding:0 3px}.profile-page .actions{padding-bottom:10px}
+
+.profile-page{padding:14px 18px 36px;background:var(--paper)}
+.account-line{margin:0}.account-line .row-main,.account-line .primary,.edit-button{margin:0;padding-top:4px}
+.profile-mark{box-shadow:none;border:0;background:#fff0cd;width:62px;height:62px}.profile-mark image{width:57px;height:57px}
+.profile-stats,.profile-page .surface-group,.profile-page .group{border:0;border-radius:0;background:transparent;padding:0}
+.profile-stats{margin:20px 0 26px}.profile-stats button{font-size:22px}
+.profile-stats .small{font-size:12px;color:var(--muted)}
+.profile-level{background:#fff0d1;border:0;border-radius:7px;gap:32px}
+.level-art{width:56px;height:56px;transform:rotate(9deg)}.level-fill{background:#549361}.level-tip,.level-kicker{color:#73522b;font-size:12px}
+.top-food{padding:15px 0;border-bottom:1px solid var(--line)}.top-food .shortcut-value{color:var(--ink);font-size:14px;font-weight:600}
+.profile-page .row-note{font-size:12px}
+.profile-heading{font-weight:700;font-size:23px;margin:0 0 14px}
+.profile-heading button{font-weight:500;font-size:13px}
+
+
+.profile-level{width:100%;color:#fff7dc;background:#174f45;padding:16px 16px 13px;position:relative;overflow:hidden;gap:14px}
+.level-tip,.level-kicker{color:#f2dfb3}.level-track{height:4px;background:#426e62}.level-fill{background:#f5c167}
+.level-name{font-size:24px;margin:5px 0 12px}
+.folio{width:44%;text-align:right;font-size:12px}
+.folio .level-art{display:block;width:100%;height:78px;transform:none;filter:brightness(0) invert(95%) sepia(30%) saturate(670%) hue-rotate(343deg);margin-bottom:4px}
+.profile-mark image{width:43px;height:43px}
+.stamp-book{padding:14px 0;border-bottom:1px dashed #cec4aa;animation:inkIn .28s ease-out}
+.impressions{display:flex;margin-bottom:12px}
+.impressions view{width:25%;text-align:center;font-size:12px;color:#687972}
+.impressions image{width:94rpx;height:94rpx;filter:grayscale(1);opacity:.28}
+.impressions text{display:block;line-height:1.65}
+.impressions .earned{color:#ad462b}
+.earned image{animation:chop .38s ease-out backwards;opacity:1;filter:none;transform:rotate(-10deg)}
+.profile-page .profile-heading>text{font-family:inherit;font-size:24px;letter-spacing:0;font-weight:700}
+.profile-page .account-line{margin:21px 0 15px;gap:14px}
+.profile-page .account-name{font-family:inherit;font-weight:600;font-size:20px;line-height:1.4;overflow-wrap:anywhere}
+.profile-page .edit-button{font-size:13px;min-height:38px;border-radius:6px;background:var(--wash);color:var(--accent);border:0;padding:0 12px}
+.profile-stats button{gap:3px;min-height:60px}
+.profile-page .profile-stats button text:first-child{font-size:22px;line-height:1.4;font-weight:650}
+.profile-page .profile-level{padding:17px 18px}
+.profile-page .level-name{font-size:23px;letter-spacing:1px}
+.profile-page .level-tip,.profile-page .folio text{font-size:13px}
+.profile-page .top-food{padding:14px 0}
+.profile-page .settings-section{margin-top:22px}
+.profile-page .settings-section .row{min-height:56px}
+.profile-page .settings-section .list-icon{width:25px;height:25px}
+.profile-page .empty{text-align:left;font-size:13px;padding:12px 0}
+#myreviews,#profile-editor{padding-top:14px;animation:inkIn .22s ease-out}
+.profile-page .profile-mark{background:#fff;border-radius:50%}
+.profile-page .profile-mark image{width:90%;height:90%}
+.profile-page .account-name{color:#15171b;font-weight:600}
+.profile-page .profile-heading>text{font-weight:650;color:#111518}
+.profile-page .profile-level{border-radius:16px;background:var(--haze);margin-top:14px}
+.atlas-links{display:flex;gap:12px;margin:17px 0 6px}
+.atlas-links button{flex:1;font-size:15px;font-weight:550;min-height:65px;gap:9px;background:white;border-radius:14px;padding:0 5px}
+.atlas-links image{width:37px;height:37px}
+.profile-page .settings-section .list-icon{width:22px;height:22px;filter:grayscale(1) brightness(.45)}
+.profile-page .settings-section .row{min-height:56px}
+.profile-page .profile-level{background:var(--haze);color:var(--ink);border:0;border-radius:19px;animation:softRise .34s backwards}
+.profile-page .level-track{background:#ffffffcc;height:5px}.profile-page .level-fill{background:#7e94db;transition:width .46s ease}
+.profile-page .level-tip,.profile-page .level-kicker,.profile-page .folio text{color:#4d5972}
+.profile-page .folio .level-art{filter:none;opacity:.95;height:67px}
+.profile-page .level-name{color:#182238;letter-spacing:-.3px}
+.profile-page .edit-button{color:#364a81;background:#e7edfd}
+.profile-page .profile-mark image,.profile-page .atlas-links image{transition:transform .32s var(--spring)}
+.atlas-links button.button-hover image,.atlas-links button:active image{transform:rotate(-10deg) translateY(-4px)}
+.profile-page .atlas-links button{animation:softRise .28s ease-out backwards}
+
+.review-dot{display:inline-block;background:#e64045;color:white;min-width:36rpx;height:36rpx;padding:0 9rpx;font-size:22rpx;text-align:center;line-height:36rpx;border-radius:20rpx;box-sizing:border-box;font-weight:600}

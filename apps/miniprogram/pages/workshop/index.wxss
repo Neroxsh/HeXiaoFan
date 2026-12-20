@@ -1,0 +1,13 @@
+.chooser{padding:13px 18px;border-radius:20px;margin:22px 0}.chooser image{width:49px;height:49px}.chooser .split{gap:12px}.levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.levels button{padding:0 13px;min-height:38px;font-size:14px;border-radius:22px;color:#535e73}.levels .on{color:#172036;background:white;box-shadow:0 2px 6px #15254108;animation:softPop .27s ease-out}
+.workshop .row{min-height:58px;font-size:16px;padding:12px 0;gap:12px}.inspector,.journey,.window-choice{animation:softRise .3s backwards}
+.journey input{display:flex;align-items:center;background:white;padding:0 14px;height:48px;border-radius:13px;margin:12px 0}
+.journey .primary{margin-top:16px}
+.window-choice .choice-toy{width:45px;height:38px;flex:none}.workshop .window-choice{padding:10px 0;gap:11px}
+.chooser image{width:60px;height:45px}
+.name-veil{position:fixed;z-index:301;inset:0;left:0;right:0;top:0;bottom:0;padding:18px;display:flex;align-items:center;justify-content:center;background:rgba(23,32,53,.28);animation:veilIn .2s ease-out}
+.name-panel{width:100%;max-width:354px;padding:18px 19px 17px;border-radius:24px;background:radial-gradient(ellipse 72% 47% at 18% 14%,#ffe9d2a6,transparent),linear-gradient(147deg,#e5efff,#f7f8ff 45%,#fff 90%);box-shadow:0 20px 60px #2434591c;animation:sheetIn .29s var(--spring)}
+.name-caption{display:flex;align-items:center;gap:14px;margin:0 0 18px}.name-caption image{width:62px;height:64px}.name-caption .row-note{overflow-wrap:anywhere}
+.name-panel .new-label{display:flex;align-items:center;height:51px;border-radius:14px;padding:0 14px;color:#111e35;background:#fff;box-shadow:0 0 0 1px #dbe3f4;font-size:16px}
+.name-panel .new-label:focus-within{box-shadow:0 0 0 2px #b7cafa}.name-actions{margin-top:16px;display:flex;gap:12px}.name-actions button{flex:1;border-radius:15px;background:#f2f4f8;color:#546077}.name-actions button.primary{flex:1.45;background:#dbe6ff;color:#233d79}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}@keyframes sheetIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}

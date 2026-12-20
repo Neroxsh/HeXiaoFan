@@ -1,0 +1,28 @@
+<view class="screen campus-charts">
+ <view class="charts-mast cloud-panel">
+  <view class="row-main"><text class="eyebrow">{{campus.name}}</text><text class="title">校园美食榜</text></view>
+  <image class="laureate" src="/assets/scene-champion.png" mode="aspectFit"/>
+ </view>
+ <view class="segments sliding {{kind==='window'?'second':''}}">
+   <button class="{{kind==='dish'?'on':''}}" data-kind="dish" bindtap="switchKind">菜品榜</button>
+   <button class="{{kind==='window'?'on':''}}" data-kind="window" bindtap="switchKind">窗口榜</button>
+ </view>
+ <scroll-view class="board-scroll" scroll-x enable-flex scroll-into-view="{{anchor}}" scroll-with-animation>
+   <view class="board-options">
+   <button wx:for="{{boards}}" wx:key="key" class="board-choice {{board===item.key?'picked':''}}" id="list{{index}}" bindtap="choose" data-key="{{item.key}}">
+    <image mode="aspectFit" src="/assets/{{item.cover}}.png"/><text>{{item.title}}</text>
+   </button>
+   </view>
+ </scroll-view>
+ <view wx:if="{{items.length}}" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchcancel="glideCancel" bindtouchend="glideEnd" class="chart-body glide-body {{gliding?'tracking':''}}" style="{{glideStyle}}">
+   <view class="split chart-caption"><text class="section-title">{{boardTitle}}{{current>=2?'榜':''}}</text><text>{{board==='popular'?'按评分人数':'综合评分与人数'}} · 前 50%</text></view>
+   <button wx:for="{{items}}" wx:key="id" class="row rank-entry" data-id="{{item.id}}" bindtap="open">
+    <text class="rank-num place-{{index}}">{{item.rank<10?'0':''}}{{item.rank}}</text>
+    <image class="rank-toy" mode="aspectFit" src="/assets/market-{{item.toy}}.png"/>
+    <view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.location}}</text></view>
+    <view class="rank-meta"><text class="rank-value">{{item.scoreLabel}}</text><text class="support">{{item.count}}人评分</text><text wx:if="{{item.priceLabel}}" class="chart-price">{{item.priceLabel}}</text></view>
+   </button>
+ </view>
+ <view wx:elif="{{busy}}" class="chart-bones"><view class="bone"/><view class="bone"/><view class="bone"/></view>
+ <view wx:else class="empty"><text>{{busy?'正在整理榜单…':error || '还没有足够的评分'}}</text><button wx:if="{{error}}" class="quiet" bindtap="load">重试</button></view>
+</view>

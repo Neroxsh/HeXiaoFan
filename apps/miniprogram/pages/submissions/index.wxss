@@ -2,3 +2,27 @@
 .status { color: var(--muted); white-space: nowrap; font-size: 14px; }
 .status-approved { color: #38614a; }
 .status-rejected { color: var(--danger); }
+.filter-scroll{white-space:nowrap;margin-bottom:12px}.filters{display:flex;gap:12px}.filter{flex:none;color:var(--muted);padding:8px 0}.filter.active{color:var(--accent);font-weight:650;border-bottom:2px solid var(--accent)}.review-rows{max-height:48vh;height:360px}.edit-name{flex:1;min-width:0}.edit-price{width:70px}.review-actions{position:sticky;bottom:0;background:white;padding:10px 0;box-shadow:0 -1px 0 var(--line)}.status-processing{color:#967529}
+.filter-scroll{border-bottom:1px solid var(--line);margin-bottom:0}
+.filters{gap:20px}
+.filters .filter{font-size:15px;min-height:44px;padding:0 2px}
+.filter.active{border:0;box-shadow:inset 0 -3px var(--accent)}
+.screen .status{display:inline-flex;align-items:center;gap:5px;color:#866025;background:#fcf2d9;border-radius:4px;padding:3px 7px;font-size:12px;font-weight:500}
+.screen .status-approved{background:#e9f2e7;color:#266146}
+.screen .status-rejected{background:#fbece5;color:#9d412c}
+.screen .review-actions{background:var(--paper);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.screen .review-rows .row{padding:6px 0;min-height:52px}
+.screen .review-rows .edit-price{font-weight:600;color:var(--accent);text-align:right}
+.impact{padding:16px;background:#e8f2ec;border-radius:16px;margin:12px 0;animation:inkIn .38s ease-out}
+.impact .split image{width:48px;height:48px}
+.impact .row-title{display:block;margin:13px 0}
+.impact .row{border-top:1px solid #d4e4da;min-height:52px;padding:8px 0}
+.impact .impact-photo image,.impact .impact-photo>text:first-child{width:41%;height:80px;background:#ffffff95;border-radius:10px;text-align:center;line-height:80px}
+.impact-photo{margin:14px 0;animation:inkIn .36s ease-out}
+
+
+.screen .review-actions{position:relative;bottom:auto;display:block;clear:both;padding:16px;margin:18px 0 calc(30px + env(safe-area-inset-bottom));background:white;border-radius:18px;box-shadow:none}
+.screen .review-actions .field{display:block;margin-bottom:16px;padding:0}
+.screen .review-actions .actions{position:static;display:flex;gap:12px;padding:0;margin:0}
+.screen .review-actions .actions button{flex:1;min-height:46px}
+

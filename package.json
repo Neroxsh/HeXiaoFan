@@ -1,13 +1,19 @@
 {
   "name": "he-xiao-fan",
-  "version": "0.1.0",
+  "version": "0.8.1",
   "private": true,
   "scripts": {
-    "preview": "node preview/server.cjs",
-    "test": "node --test"
+    "test:admin": "node scripts/check-admin.cjs",
+    "build:admin": "pwsh -NoProfile -File scripts/package-admin.ps1",
+    "test": "node --test && node scripts/size.cjs",
+    "art": "node scripts/campus-art.cjs && node scripts/ink.cjs && node scripts/interface-icons.cjs && node scripts/street.cjs && node scripts/tuantuan.cjs && node scripts/market.cjs && node scripts/scenes.cjs && node scripts/fantuan.cjs && node scripts/upload-camera.cjs",
+    "render": "node scripts/render.cjs && node scripts/check-preview.cjs",
+    "motion": "node scripts/motion.cjs",
+    "bundle": "python scripts/bundle.py"
   },
   "devDependencies": {
-    "@tesseract.js-data/chi_sim": "1.0.0",
-    "tesseract.js": "6.0.1"
+    "@resvg/resvg-js": "^2.6.2",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.2"
   }
 }

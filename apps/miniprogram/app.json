@@ -7,48 +7,109 @@
     "pages/dish/index",
     "pages/meal/index",
     "pages/menu/index",
-    "pages/submit/index",
-    "pages/submissions/index",
-    "pages/ranking/index"
+    "pages/ranking/index",
+    "pages/foodrank/index"
   ],
   "window": {
-    "navigationBarTitleText": "河小饭",
-    "navigationBarBackgroundColor": "#F9F7F1",
+    "navigationBarTitleText": "饭小团",
+    "navigationBarBackgroundColor": "#F8F9FA",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F9F7F1"
+    "backgroundColor": "#F8F9FA"
   },
   "darkmode": false,
   "sitemapLocation": "sitemap.json",
   "tabBar": {
-    "color": "#6A6258",
-    "selectedColor": "#853D31",
-    "backgroundColor": "#F9F7F1",
-    "borderStyle": "black",
+    "color": "#747a82",
+    "selectedColor": "#101418",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/canteen/index",
         "text": "食堂",
         "iconPath": "assets/canteen.png",
-        "selectedIconPath": "assets/canteen-active.png"
+        "selectedIconPath": "assets/felt-bowl.png"
       },
       {
         "pagePath": "pages/diary/index",
-        "text": "记餐",
+        "text": "手帐",
         "iconPath": "assets/diary.png",
-        "selectedIconPath": "assets/diary-active.png"
+        "selectedIconPath": "assets/felt-notebook.png"
       },
       {
         "pagePath": "pages/contribute/index",
         "text": "共建",
         "iconPath": "assets/contribute.png",
-        "selectedIconPath": "assets/contribute-active.png"
+        "selectedIconPath": "assets/felt-new.png"
       },
       {
         "pagePath": "pages/profile/index",
         "text": "我的",
         "iconPath": "assets/profile.png",
-        "selectedIconPath": "assets/profile-active.png"
+        "selectedIconPath": "assets/felt-spoon-tab.png"
       }
     ]
-  }
+  },
+  "subPackages": [
+    {
+      "root": "pages/submit",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/submissions",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/scanmeal",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/recommend",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/settings",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/tray",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/mates",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/atlas",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/workshop",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/schools",
+      "pages": [
+        "index"
+      ]
+    }
+  ]
 }

@@ -1,0 +1,60 @@
+<view class="screen workshop">
+ <view class="split"><view><text class="eyebrow">{{campus.name}} · 共建</text><text class="title">{{title}}</text></view>
+  <button wx:if="{{area==='place'||!places.length&&!busy&&!error}}" bindtap="add" data-kind="venue" class="quiet">＋ 新增场所</button>
+  <button wx:elif="{{area==='window' && venue}}" bindtap="add" data-kind="window" class="quiet">＋ 新增窗口</button>
+ </view>
+ <block wx:if="{{venue}}">
+  <view class="cloud-panel chooser">
+   <picker range="{{places}}" range-key="label" value="{{idx}}" bindchange="changePlace" disabled="{{saving}}">
+    <view class="split"><image mode="aspectFit" src="/assets/market-{{venue.art}}.png"/><text class="section-title row-main">{{venue.label}}</text><view class="down-caret"/></view>
+   </picker>
+   <view wx:if="{{!shop}}" class="levels"><button wx:for="{{venue.floors}}" wx:key="*this" class="{{floor===item?'on':''}}" bindtap="changeFloor" data-floor="{{item}}">{{venue.floorLabels[item]||item}}</button></view>
+  </view>
+  <block wx:if="{{area==='place'}}">
+   <button class="row" data-field="venue" bindtap="rename"><text class="row-main">{{shop?'修改店名':'修改场所名称'}}</text><view class="right-caret"/></button>
+   <button wx:if="{{shop}}" class="photo-slot small-slot" bindtap="photo"><view class="fan-photo"><image class="camera-symbol" mode="aspectFit" src="/assets/fan-camera.png"/><view class="fan-add"/></view><text class="upload-title">{{venue.photo?'更换店铺主图':'上传店铺主图'}}</text></button>
+   <block wx:else>
+    <button class="row" data-kind="floor" bindtap="add"><text class="row-main">新增楼层</text><view class="right-caret"/></button>
+    <button class="row" data-field="floor" bindtap="rename"><text class="row-main">修改楼层名称</text><text class="muted">{{venue.floorLabels[floor]||floor}}</text><view class="right-caret"/></button>
+   </block>
+  </block>
+  <block wx:elif="{{!selected}}">
+   <text class="section-title">{{shop?'选择门店':'选择窗口'}}</text>
+   <button wx:for="{{windows}}" wx:key="id" class="row window-choice" bindtap="select" data-id="{{item.id}}" style="animation-delay:{{index<8?index*24:0}}ms">
+    <image class="choice-toy" mode="aspectFit" src="{{item.photo || '/assets/market-'+item.toy+'.png'}}"/><text class="row-main">{{shop?venue.label:item.name}}</text><text class="muted small" wx:if="{{area==='menu'}}">{{shop?'维护项目':'编辑菜单'}}</text><view class="right-caret"/>
+   </button>
+   <button wx:if="{{next&&!busy&&!error}}" class="quiet wide" bindtap="more">更多窗口</button>
+   <view wx:if="{{!windows.length&&!error&&!busy}}" class="empty">这里还没有窗口<button wx:if="{{area==='menu'&&!shop}}" class="quiet wide" data-kind="window" bindtap="add">＋ 新增窗口</button></view>
+  </block>
+  <view wx:else class="inspector">
+   <view class="split"><text class="section-title row-main">{{selected.name}}</text><button class="quiet small" bindtap="reset">重选</button></view>
+   <block wx:if="{{!changing}}">
+    <button class="row" data-field="window" bindtap="rename"><text class="row-main">修改窗口名称</text><view class="right-caret"/></button>
+    <button class="photo-slot small-slot" bindtap="photo"><view class="fan-photo"><image class="camera-symbol" mode="aspectFit" src="/assets/fan-camera.png"/><view class="fan-add"/></view><text class="upload-title">{{selected.photo?'更换主图':'上传窗口主图'}}</text></button>
+   </block>
+   <button class="row" bindtap="change" disabled="{{saving}}"><text class="row-main">窗口变迁</text><text class="small muted">{{changing?'收起':'换店、迁址、停业'}}</text><view class="down-caret"/></button>
+   <view wx:if="{{changing}}" class="journey">
+    <view class="segments sliding triple {{op==='move'?'second':op==='close'?'third':''}}"><button wx:for="{{ops}}" wx:key="id" class="{{op===item.id?'on':''}}" data-op="{{item.id}}" bindtap="type">{{item.name}}</button></view>
+    <block wx:if="{{op==='move'}}">
+     <picker range="{{targets}}" value="{{targetIndex}}" range-key="label" bindchange="destination"><view class="row"><text class="muted">迁往</text><text class="row-main">{{target.label}}</text><view class="down-caret"/></view></picker>
+     <view class="levels"><button wx:for="{{target.floors}}" wx:key="*this" class="{{toFloor===item?'on':''}}" bindtap="level" data-floor="{{item}}">{{target.floorLabels[item]||item}}</button></view>
+    </block>
+    <input wx:if="{{op!=='close'}}" data-key="toName" bindinput="field" value="{{toName}}" maxlength="32" placeholder="{{op==='move'?'新址窗口名称':'新店名称'}}"/>
+    <input data-key="remark" bindinput="field" value="{{remark}}" maxlength="200" placeholder="补充说明（选填）"/>
+    <text class="row-note">{{op==='close'?'生效后原窗口与菜单下架，历史保留。':'生效后原窗口归档，新窗口另建菜单、评分和认证。'}}</text>
+    <button class="primary wide" disabled="{{saving}}" bindtap="send">{{saving?'提交中…':'确认提交'}}</button>
+   </view>
+  </view>
+ </block>
+ <view wx:if="{{busy}}" class="empty">正在载入…</view>
+ <view wx:if="{{!places.length&&!error&&!busy}}" class="empty">本校区还没有场所</view>
+ <view class="form-error" wx:if="{{error}}">{{error}}<button wx:if="{{!changing}}" bindtap="retry" class="quiet wide">重试</button></view>
+<view class="name-veil" wx:if="{{correction}}" bindtap="closeName" catchtouchmove="stay">
+ <view class="name-panel" catchtap="stay">
+  <view class="name-caption"><image src="/assets/fan-write.png" mode="aspectFit"/><view class="row-main"><text class="section-title">更正{{correction.title}}名称</text><text class="row-note">原名 · {{correction.label}}</text></view></view>
+  <input class="new-label" value="{{newLabel}}" disabled="{{naming}}" bindinput="updateLabel" placeholder="输入新名称" maxlength="32" confirm-type="done" cursor-spacing="95"/>
+  <text class="form-error" wx:if="{{nameError}}">{{nameError}}</text>
+  <view class="name-actions"><button disabled="{{naming}}" bindtap="closeName">取消</button><button class="primary" disabled="{{naming || !newLabel || newLabel===correction.label}}" bindtap="saveName">{{naming?'提交中…':'确认提交'}}</button></view>
+ </view>
+</view>
+</view>

@@ -1,0 +1,7 @@
+.saved-meal-photo{width:100%;height:170px;display:block;margin-bottom:15px;border-radius:6px}
+.meal-form .inline-entry{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.meal-form .inline-entry .field-label{font-size:15px;flex:none;font-weight:500}
+.meal-form .inline-entry input{flex:1;min-width:0;text-align:right;justify-content:flex-end}
+.meal-form .inline-entry .field-value{gap:12px}
+.meal-form .field{padding:10px 0}
+.meal-form .actions{margin-top:26px}

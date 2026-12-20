@@ -1,6 +1,11 @@
-.scan-stage { padding: 26px 0 0; }
-.scan-symbol { width: 106px; height: 78px; margin: 0 auto 31px; color: var(--accent); position: relative; border: 2px solid currentColor; }
-.scan-symbol::before, .scan-symbol::after { content: ""; position: absolute; left: 19px; right: 19px; height: 1px; background: currentColor; }
-.scan-symbol::before { top: 22px; }
-.scan-symbol::after { top: 50px; }
-.scan-symbol view { position: absolute; z-index: 1; top: 36px; left: -9px; right: -9px; height: 2px; background: currentColor; box-shadow: 0 0 0 5px var(--paper); }
+.build-head{position:relative;padding:15px 0 25px;margin-bottom:12px}
+.build-head image{position:absolute;right:6px;bottom:-7px;width:96px;height:96px;animation:peekOver .54s cubic-bezier(.22,.8,.25,1.22)}
+@keyframes peekOver{from{transform:translateY(16px) rotate(9deg);opacity:0}to{transform:none;opacity:1}}
+.build-action{position:relative;width:100%;border-radius:21px;padding:10px 16px 10px 12px;gap:14px;margin-bottom:11px;min-height:80px;animation:softRise .35s backwards}
+.build-action image{flex:none;width:53px;height:53px;transition:transform .28s cubic-bezier(.18,.85,.3,1.45)}
+.build-action.button-hover image,.build-action:active image{transform:rotate(-9deg) translateY(-3px)}
+.build-action .row-note{font-size:13px;line-height:1.5;margin-top:5px;color:#596273}
+.build-menu.cloud-panel{background:radial-gradient(ellipse 70% 125% at 24% 105%,#f8ebd6,transparent),linear-gradient(108deg,#faf0eb,#eaeffe)}
+.build-place.cloud-panel{background:radial-gradient(ellipse 70% 125% at 85% 120%,#f6e7de,transparent),linear-gradient(118deg,#e5effd,#f0edfa)}
+.build-tools{margin:16px 2px}.build-tools .row{padding:12px 3px;min-height:62px;font-size:16px;gap:14px}.build-tools image{width:34px;height:34px}
+@media(max-width:350px){.build-action{gap:9px;padding:14px 10px;min-height:88px}.build-action image{width:53px;height:53px}.build-action .row-note{font-size:12px}}

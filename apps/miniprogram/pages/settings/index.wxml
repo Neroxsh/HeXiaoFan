@@ -1,0 +1,20 @@
+<view class="screen settings">
+ <view class="split"><text class="title">{{campus.name}}</text><button class="quiet" bindtap="load" disabled="{{busy}}">刷新</button></view>
+ <text class="row-note">首页配置</text>
+ <block wx:if="{{ready}}">
+  <label class="field"><text class="field-label">首页公告 · 最多 80 字</text><textarea data-key="notice" bindinput="input" value="{{notice}}" maxlength="80" placeholder="如食堂临时调整，留空即隐藏"/></label>
+  <view class="split"><picker mode="date" value="{{until || today}}" start="{{today}}" data-key="until" bindchange="input"><view class="field-value">{{until ? until+' 当天结束':'设置公告截止日期'}}<view class="down-caret"/></view></picker><button class="quiet small" bindtap="clearDate">长期展示</button></view>
+  <picker range="{{places}}" value="{{pinIndex}}" data-key="pinIndex" bindchange="input" class="field"><text class="field-label">在所属分类中置顶</text><view class="field-value">{{places[pinIndex]}}<view class="down-caret"/></view></picker>
+  <label class="field"><text class="field-label">推荐搜索 · 最多四个，每个不超过十字</text><input data-key="keywords" value="{{keywords}}" bindinput="input" placeholder="用顿号分开，留空即隐藏" maxlength="48"/></label>
+  <button class="primary wide" disabled="{{busy}}" bindtap="confirm">保存首页配置</button>
+ </block>
+ <text wx:if="{{error}}" class="form-error">{{error}}</text>
+ <view wx:if="{{history.length}}" class="section"><text class="section-title">最近修改</text>
+  <button class="row" wx:for="{{history}}" wx:key="createdAt" data-index="{{index}}" bindtap="restore"><view class="row-main"><text class="row-title">{{item.value.notice || '无公告'}}</text><text class="row-note">第 {{item.value.version}} 版 · {{item.date}}</text></view><text class="pill">填入此版</text></button>
+ </view>
+ <view wx:if="{{ready}}" class="section"><text class="section-title">校区变更记录</text>
+  <button class="row" wx:for="{{entries}}" wx:key="id" data-ref="{{item.ref}}" bindtap="inspect"><view class="row-main"><text class="row-title">{{item.title}} · {{item.time}}</text><text class="row-note">{{item.from}} {{item.before}} {{item.from?'→':''}} {{item.to}} {{item.after}}</text></view><view wx:if="{{item.ref}}" class="right-caret"/></button>
+  <view wx:if="{{historyReady && !entries.length}}" class="empty">暂无变更记录</view>
+  <button wx:if="{{!historyReady || after}}" class="quiet wide" bindtap="changes" disabled="{{busy}}">{{historyReady?'加载更多':'查看变更记录'}}</button>
+ </view>
+</view>

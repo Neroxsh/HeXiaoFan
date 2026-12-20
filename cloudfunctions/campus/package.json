@@ -1,11 +1,14 @@
 {
   "name": "hexiaofan-campus",
-  "version": "1.0.0",
+  "version": "0.8.1",
   "private": true,
   "main": "index.js",
   "dependencies": {
-    "he-xiao-fan": "file:../..",
-    "tencentcloud-sdk-nodejs-ocr": "4.1.357",
-    "wx-server-sdk": "4.0.2"
+    "wx-server-sdk": "5.0.1-beta.2"
+  },
+  "overrides": {
+    "wx-server-sdk": {
+      "@cloudbase/node-sdk": "4.2.2"
+    }
   }
 }

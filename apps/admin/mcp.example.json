@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fan-menu": {
+      "command": "node",
+      "args": [
+        "C:/Projects/HeXiaoFan/apps/admin/agent.cjs",
+        "mcp"
+      ]
+    }
+  }
+}

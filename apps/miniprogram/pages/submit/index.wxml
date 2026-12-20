@@ -1,33 +1,70 @@
 <view class="screen">
-  <view class="page-head"><text class="title" aria-role="heading">{{title}}</text><text wx:if="{{dishName}}" class="section-title">{{dishName}}</text></view>
-  <button wx:if="{{!account}}" class="primary wide" bindtap="login">微信登录</button>
+  <view class="page-head page-art"><view class="row-main"><text class="title" aria-role="heading">{{title}}</text><text wx:if="{{dishName}}" class="section-title">{{dishName}}</text></view></view>
+  <view wx:if="{{authLoading}}" class="empty">正在载入…</view><button wx:elif="{{!account}}" class="primary wide" bindtap="login">微信登录</button>
   <block wx:else>
-    <block wx:if="{{kind !== 'venue'}}">
-      <image wx:if="{{source}}" class="submission-image" src="{{source}}" mode="aspectFit" />
-      <button class="{{source ? 'quiet' : 'primary wide'}}" bindtap="pick" disabled="{{busy}}">{{busy ? '正在处理…' : (source ? '重新拍摄或选择' : '拍照或选择图片')}}</button>
-    </block>
-    <form class="section" bindsubmit="submit">
-      <view wx:if="{{kind !== 'photo'}}" class="group">
-        <picker class="field" range="{{campusNames}}" value="{{campusIndex}}" bindchange="changeCampus"><text class="field-label">校区</text><view class="field-value">{{campusName}} <text>⌄</text></view></picker>
-        <picker wx:if="{{kind !== 'venue'}}" class="field" range="{{venueNames}}" value="{{venueIndex}}" bindchange="changeVenue"><text class="field-label">场所</text><view class="field-value">{{venueId ? venueName : '填写新场所'}} <text>⌄</text></view></picker>
-        <label wx:if="{{!venueId || kind === 'venue'}}" class="field"><text class="field-label">场所名称</text><input value="{{venueName}}" data-field="venueName" bindinput="field" placeholder="填写食堂、小吃街名称" maxlength="32" aria-label="场所名称" /></label>
-        <picker wx:if="{{!venueId || kind === 'venue'}}" class="field" range="{{venueKinds}}" value="{{venueKindIndex}}" bindchange="changeVenueKind"><text class="field-label">类型</text><view class="field-value">{{venueKind}} <text>⌄</text></view></picker>
-        <picker class="field" range="{{floorChoices}}" value="{{floorIndex}}" bindchange="changeFloor"><text class="field-label">楼层</text><view class="field-value">{{floor}} <text>⌄</text></view></picker>
-        <label wx:if="{{kind !== 'venue'}}" class="field"><text class="field-label">窗口或门店</text><input value="{{windowName}}" data-field="windowName" bindinput="field" placeholder="填写窗口或门店名" maxlength="32" aria-label="窗口或门店" /></label>
-        <label wx:if="{{kind === 'merchant'}}" class="field"><text class="field-label">联系方式</text><input value="{{contact}}" data-field="contact" bindinput="field" maxlength="48" aria-label="联系方式" /></label>
+    <view wx:if="{{kind==='merchant'}}" class="staff-intro"><image src="/assets/scene-counter.png" mode="aspectFit"/><view><text class="row-title">让同学知道今天吃什么</text><text class="row-note">认证后可更新菜单、调价、换主图和发布活动。每个窗口最多绑定 4 名工作人员。</text></view></view>
+    <view wx:if="{{locked && lockName}}" class="cloud-panel edit-target"><image src="/assets/felt-{{kind==='menu'?'tray':'awning'}}.png"/><view class="row-main"><text class="row-title">{{lockName}}</text><text class="row-note">{{lockPlace}}</text></view></view>
+    <block wx:if="{{kind !== 'venue' && kind !== 'floor' && kind !== 'activity' && (!editMenu||menuReady)}}">
+      <button wx:if="{{!source}}" class="photo-slot" disabled="{{busy}}" bindtap="pick">
+        <view class="fan-photo"><image class="camera-symbol" mode="aspectFit" src="/assets/fan-camera.png"/><view class="fan-add"/></view>
+        <text class="upload-title">{{kind==='merchant'?'上传认证照片':kind==='photo'?(nonFood?'上传项目主图':'上传菜品主图'):kind==='menu'?(nonFood?'上传价目表':locked&&!editMenu?'选图并提交菜单':'上传菜单照片'):singleShop?'上传店铺主图':'上传窗口主图'}}</text>
+        <text class="upload-note" wx:if="{{kind==='merchant'}}">从店内向外拍，避开人脸和证件。仅供审核</text>
+        <text class="upload-note" wx:elif="{{locked&&kind==='menu'&&!editMenu&&!nonFood}}">后台核对菜名和价格后公开</text><text class="upload-note" wx:elif="{{(kind==='window'||kind==='menu')&&!nonFood}}">拍清招牌、菜名和价格</text>
+      </button>
+      <image wx:if="{{source}}" bindtap="previewSource" class="submission-image" src="{{source}}" mode="aspectFit" />
+      <view wx:if="{{kind==='menu'}}" class="paste-sheet">
+       <view class="split">
+         <view class="menu-paste-title"><image mode="aspectFit" src="/assets/scene-board.png"/><text class="section-title">{{nonFood?'价目表':'菜单明细'}}</text></view>
+         <button wx:if="{{source}}" class="quiet small" bindtap="pick" disabled="{{busy}}">{{busy ? stage : source?'重新选图':(nonFood?'拍照对照录入':'上传菜单照片')}} <view class="right-caret"/></button>
+       </view>
+       <button class="quiet small" wx:if="{{!manualMenu}}" bindtap="toggleManual">手动录入菜单</button><block wx:if="{{manualMenu}}"><text class="row-note">每行一项，名称和价格用空格分隔</text>
+       <textarea class="paste-menu" value="{{pasted}}" bindinput="pasteInput" placeholder="{{nonFood?'粘贴价目表，如 洗剪吹 20元':'粘贴菜单，如 牛肉面 12元'}}" maxlength="12000"/>
+       <text wx:if="{{pasteError}}" class="form-error" role="alert">{{pasteError}}</text>
+       <view class="actions">
+         <button class="{{pasted?'secondary':'primary'}}" bindtap="openEditor" disabled="{{busy}}">{{rows.length && (rows[0].name || rows.length>1)?'已录 '+rows.length+' 项':'逐项填写'}}</button>
+         <button class="{{pasted?'primary':'secondary'}}" bindtap="parsePasted" disabled="{{!pasted || busy}}">拆分并校对</button>
+       </view>
+       </block>
       </view>
-      <view wx:if="{{kind === 'menu'}}" class="section">
-        <view class="section-head"><text class="section-title">校对菜品</text><button class="quiet" bindtap="addRow">＋ 加一项</button></view>
+      <button wx:elif="{{source}}" class="quiet" bindtap="pick" disabled="{{busy}}">{{busy ? stage : '重新拍摄或选择'}}</button>
+    </block>
+    <button wx:if="{{kind==='window'}}" class="quiet add-menu" bindtap="openEditor" disabled="{{busy}}">{{rows.length?'核对菜单 · '+rows.length+' 项':'＋ 添加菜品'}}</button><text wx:if="{{coverNotice}}" class="row-note">{{coverNotice}}</text><view wx:if="{{busy && stage}}" class="scan-progress"><view class="scan-spinner"/><view><text class="row-title">{{stage}}</text><text class="row-note">请保持页面打开</text></view></view><form class="section form-card" bindsubmit="submit">
+      <view wx:if="{{kind !== 'photo' && !locked}}" class="group">
+        <view class="field"><text class="field-label">学校与校区</text><view class="field-value">{{campusNames[campusIndex]}}</view></view>
+        <picker wx:if="{{kind !== 'venue'}}" disabled="{{busy}}" class="field" range="{{venueNames}}" value="{{venueIndex}}" bindchange="changeVenue"><text class="field-label">场所</text><view class="field-value">{{venueId ? venueNames[venueIndex] : '暂无场所，请先新增'}} <view class="down-caret"/></view></picker>
+        <label wx:if="{{kind === 'venue'}}" class="field"><text class="field-label">场所名称</text><input value="{{venueName}}" data-field="venueName" bindinput="field" placeholder="填写真实场所或店铺名称" maxlength="32" aria-label="场所名称" /></label>
+        <picker wx:if="{{kind === 'venue'}}" class="field" range="{{venueKinds}}" value="{{venueKindIndex}}" bindchange="changeVenueKind"><text class="field-label">类型</text><view class="field-value">{{venueKind}} <view class="down-caret"/></view></picker>
+        <picker wx:if="{{!singleShop}}" disabled="{{busy}}" class="field" range="{{floorChoices}}" value="{{floorIndex}}" bindchange="changeFloor"><text class="field-label">楼层</text><view class="field-value">{{floor}} <view class="down-caret"/></view></picker>
+        <view wx:if="{{kind==='merchant' && !singleShop}}" class="claim-mode"><button class="{{!newWindow?'active':''}}" data-create="0" bindtap="claimMode">窗口已存在</button><button class="{{newWindow?'active':''}}" data-create="1" bindtap="claimMode">新增我的窗口</button></view>
+        <block wx:if="{{(kind==='window'||kind==='merchant')&&!singleShop&&selectedKind!=='小吃街'}}">
+        <button class="field number-field {{numberOpen?'unfolded':''}}" bindtap="openNumbers" disabled="{{slotsBusy||busy}}">
+         <text class="field-label">窗口编号</text>
+         <view class="number-prompt"><text>{{slotsBusy?'读取中':slotError?'重新加载':newWindow?(number===null?'选择编号':number===0?'无编号':number+' 号'):windowName||'选择编号'}}</text><view class="down-caret"/></view>
+        </button>
+        <view wx:if="{{numberOpen}}" class="number-board">
+         <view class="numbers"><button wx:for="{{slots}}" wx:key="n" class="slot {{(newWindow?item.name:!item.name)?'unavailable':'available'}} {{number===item.n?'chosen':''}}" data-n="{{item.n}}" bindtap="selectNumber" disabled="{{newWindow?!!item.name:!item.name}}"><view>{{item.n}}</view></button></view>
+         <button wx:if="{{newWindow}}" class="no-number {{number===0?'chosen':''}}" data-n="0" bindtap="selectNumber">无编号</button>
+        </view>
+        </block>
+        <picker wx:if="{{kind !== 'venue' && kind !== 'floor' && kind!=='window' && !singleShop && !newWindow}}" class="field" range="{{windowOptions}}" value="{{windowIndex}}" bindchange="chooseWindow"><text class="field-label">窗口 / 门店</text><view class="field-value">{{windowName || (selectedKind==='小吃街'?'选择店名或手动填写':'选择窗口编号或店名')}} <view class="down-caret"/></view></picker><label wx:if="{{customWindow}}" class="field"><text class="field-label">窗口名称</text><input value="{{windowName}}" data-field="windowName" bindinput="field" placeholder="填写窗口名称" maxlength="32"/></label>
+        
+      </view>
+      <view wx:if="{{kind === 'menu'}}" class="section"><button wx:if="{{menuLoading || menuFailed}}" disabled="{{menuLoading}}" class="secondary wide" bindtap="loadExistingMenu">{{menuLoading?'正在读取菜单…':'重新加载'}}</button>
+        <button wx:if="{{editMenu && menuReady && deletedIds.length}}" class="row" bindtap="openEditor"><text class="row-main">已标记下架 {{deletedIds.length}} 项</text><text class="chevron">›</text></button></view><view wx:if="{{kind==='activity'}}" class="group section"><label class="field"><text class="field-label">活动标题</text><input value="{{activityTitle}}" data-field="activityTitle" bindinput="field" maxlength="60" placeholder="例如，午餐时段加送一杯豆浆"/></label><label class="field"><text class="field-label">活动内容</text><textarea value="{{activityBody}}" data-field="activityBody" bindinput="field" maxlength="500" placeholder="写清活动时段、优惠内容和参加条件"/><view class="word-count">{{activityBody.length}} / 500</view></label><picker mode="date" value="{{activityStart}}" data-field="activityStart" bindchange="dateField"><view class="field-value date-row"><text class="row-main">开始日期</text><text>{{activityStart || "审核后开始"}}</text><view class="down-caret"/></view></picker><picker mode="date" value="{{activityEnd}}" data-field="activityEnd" bindchange="dateField"><view class="field-value date-row"><text class="row-main">结束日期</text><text>{{activityEnd || "默认7天"}}</text><view class="down-caret"/></view></picker></view><view wx:if="{{editor}}" class="sheet-backdrop" catchtap="dismissEditor"><view class="sheet" catchtap="noop"><view class="sheet-head"><image src="/assets/fan-write.png" mode="aspectFit"/><text class="section-title">{{nonFood?'校对服务项目':'校对菜单'}}{{rows.length && (rows[0].name || rows.length>1)?' · '+rows.length+' 项':''}}</text><button class="quiet" bindtap="dismissEditor">收起</button></view><button wx:if="{{source}}" class="ref-photo" bindtap="previewSource"><image src="{{originalSource||source}}" mode="aspectFit"/><text>查看原图</text></button><text wx:if="{{pasteNote}}" class="row-note">{{pasteNote}}</text><scroll-view scroll-y class="sheet-scroll {{source?'with-source':''}}">
+        <button wx:if="{{kind==='menu'&&editMenu&&!nonFood}}" class="scan-menu-link" bindtap="pick" disabled="{{busy}}"><image src="/assets/fan-camera.png" mode="aspectFit"/>{{source?'重新拍照':'上传菜单照片'}}</button>
+        <text wx:if="{{coverNotice&&kind==='menu'}}" class="row-note">{{coverNotice}}</text>
         <view class="group">
           <view wx:for="{{rows}}" wx:key="id" class="row check-row">
-            <input class="dish-name-input" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="changeRow" placeholder="菜名" maxlength="40" aria-label="菜名" />
-            <input class="dish-price-input" value="{{item.price}}" type="digit" data-index="{{index}}" data-field="price" bindinput="changeRow" placeholder="价格（元）" maxlength="8" aria-label="价格（元）" />
+            <text class="line-number">{{index+1}}</text>
+            <input class="dish-name-input" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="changeRow" placeholder="名称" maxlength="40" aria-label="菜名" />
+            <text class="currency">¥</text><input class="dish-price-input" value="{{item.price}}" type="digit" data-index="{{index}}" data-field="price" bindinput="changeRow" placeholder="价格" maxlength="8" aria-label="价格（元）" />
             <button class="danger" data-id="{{item.id}}" bindtap="removeRow" aria-label="删除这一项">×</button>
           </view>
-        </view>
-      </view>
-      <button class="primary wide submit-button" form-type="submit" disabled="{{busy}}">提交审核</button>
+        </view><button class="quiet wide" bindtap="addRow">＋ {{nonFood?"添加项目":"添加菜品"}}</button></scroll-view><view class="split" wx:if="{{removed||deletedIds.length}}"><text class="small danger">{{deletedIds.length?'已标记下架 '+deletedIds.length+' 项':'已移除'}}</text><button class="quiet small" bindtap="undoRow" wx:if="{{removed}}">撤销</button></view><button class="primary wide" bindtap="closeEditor">{{rows.length && (rows[0].name || rows.length>1)?'确认 '+rows.length+' 项':'完成'}}</button></view></view>
+      <label class="field"><text class="field-label">备注（选填）</text><textarea value="{{remark}}" data-field="remark" bindinput="field" maxlength="300" placeholder="补充变更原因或其他信息"/></label><button class="primary wide submit-button" form-type="submit" disabled="{{busy||slotsBusy&&!singleShop||menuLoading||menuFailed||(locked&&!lockName)}}">{{account.role==='admin' && kind!=='merchant'&&kind!=='menu'?'直接发布':kind==='menu'?'提交菜单':'提交审核'}}</button>
     </form>
   </block>
   <text wx:if="{{error}}" class="form-error" role="alert">{{error}}</text>
 </view>
+
+<view class="thanks-screen" wx:if="{{receipt}}"><image src="/assets/fan-wave.png" mode="aspectFit"/><text class="title">已提交，谢谢你！</text><text class="thanks-body">多亏你拍下这张照片。后台会整理菜单，核对菜名和价格后公开。</text><button class="primary wide" bindtap="viewReceipt">查看投稿进度</button></view>

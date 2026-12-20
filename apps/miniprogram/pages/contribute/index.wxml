@@ -1,12 +1,13 @@
-<view class="screen contribute-page">
-  <view class="page-head"><text class="title" aria-role="heading">共建</text></view>
-  <view class="scan-stage">
-    <view class="scan-symbol" aria-hidden="true"><view></view></view>
-    <button class="primary wide" bindtap="scan">拍照上传菜单</button>
-  </view>
-  <view class="section group">
-    <button class="row" bindtap="history"><text class="row-main">上传历史</text><text class="chevron" aria-hidden="true">›</text></button>
-    <button class="row" bindtap="ranking"><text class="row-main">贡献排行榜</text><text class="chevron" aria-hidden="true">›</text></button>
-    <button class="row" bindtap="addVenue"><text class="row-main">新建食堂或小吃街</text><text class="chevron" aria-hidden="true">›</text></button>
-  </view>
+<view class="screen build">
+ <view class="build-head"><text class="eyebrow">{{campus.name}}</text><text class="title">校园共建</text><image src="/assets/fan-write.png" mode="aspectFit"/></view>
+ <button wx:for="{{areas}}" wx:key="id" class="build-action cloud-panel build-{{item.id}}" style="animation-delay:{{index*48}}ms" bindtap="open" data-area="{{item.id}}">
+  <image src="/assets/felt-{{item.art}}.png" mode="aspectFit"/><view class="row-main"><text class="section-title">{{item.name}}</text><text class="row-note">{{item.note}}</text></view><view class="go-disc"><view/></view>
+ </button>
+ <view class="build-tools"><button class="row" bindtap="schools"><image src="/assets/fan-map.png" mode="aspectFit"/><text class="row-main">学校与校区</text><text class="row-note">查找 · 共建</text><view class="right-caret"/></button>
+  <button class="row" bindtap="history"><image src="/assets/felt-book.png"/><text class="row-main">我的投稿</text><view class="right-caret"/></button>
+  <button class="row" bindtap="ranking"><image src="/assets/felt-cup.png"/><text class="row-main">贡献排行榜</text><view class="right-caret"/></button>
+  <button class="row" bindtap="certify"><image src="/assets/felt-badge.png"/><text class="row-main">工作人员认证</text><view class="right-caret"/></button>
+ </view>
 </view>
+
+<view wx:if="{{applause}}" class="approval-burst"><view wx:for="{{applause.petals}}" wx:key="id" class="approval-petal" style="{{item.style}}"/><view class="approval-toast"><image src="/assets/scene-champion.png" mode="aspectFit"/><view>共建已通过<text>{{applause.title}}</text></view></view></view>

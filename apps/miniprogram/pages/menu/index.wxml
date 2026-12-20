@@ -1,26 +1,37 @@
-<view class="screen">
-  <view class="page-head"><text class="eyebrow">{{venue.kind}}</text><text class="title" aria-role="heading">{{venue.name}}</text></view>
-  <view wx:if="{{ready}}">
-    <view wx:if="{{!venue.id}}" class="empty">{{error}}</view>
-    <block wx:else>
-      <view class="scope-list">
-        <button wx:for="{{venue.floors}}" wx:key="*this" class="scope {{item === floor ? 'scope-active' : ''}}" data-floor="{{item}}" bindtap="changeFloor" aria-label="{{item === floor ? '已选中，' + item : item}}">{{item}}</button>
-      </view>
-      <view wx:if="{{windows.length}}" class="scope-list">
-        <button class="scope {{!window ? 'scope-active' : ''}}" data-window="" bindtap="changeWindow">全部窗口</button>
-        <button wx:for="{{windows}}" wx:key="*this" class="scope {{item === window ? 'scope-active' : ''}}" data-window="{{item}}" bindtap="changeWindow">{{item}}</button>
-      </view>
-      <view class="section">
-        <view class="section-head"><text class="section-title">{{window || '菜单'}}</text><button class="quiet" bindtap="submit">＋ 上传菜单</button></view>
-        <view class="group">
-          <view wx:for="{{dishes}}" wx:key="id" class="row">
-            <button class="menu-photo" data-id="{{item.id}}" bindtap="uploadPhoto" aria-label="{{item.photo ? '更新菜品照片' : '补拍菜品照片'}}"><image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" /><text wx:else>＋ 补图</text></button>
-            <button class="dish-link" data-id="{{item.id}}" bindtap="openDish"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.windowName}}</text></view><text class="price">{{item.price === null ? '—' : '¥' + item.priceText}}</text></button>
-          </view>
-          <view wx:if="{{!dishes.length}}" class="empty">{{loading ? '正在载入菜单' : (error ? '暂无可查看的菜单' : '这个楼层还没有菜单')}}</view>
-          <button wx:if="{{next}}" class="quiet wide" bindtap="more">查看更多</button>
-        </view>
-      </view>
-    </block>
+<view class="menu-layout"><view wx:if="{{ready && venue.id}}" class="menu-body">
+  <view class="menu-header"><view class="split venue-line"><image class="venue-thumb {{preparing?'morph-wait':arrival?'morph-in':''}}" style="{{arrival}}" src="{{venue.photo || '/assets/market-'+venueArt+'.png'}}" mode="{{venue.photo?'aspectFill':'aspectFit'}}"/><text class="venue-title row-main">{{venue.displayName || venue.name}}</text><button class="quiet small" bindtap="contribute">＋ 共建</button></view>
+    <button class="venue-review" wx:if="{{!singleShop}}" bindtap="venueReviews"><text wx:if="{{venue.score}}" class="price">{{venue.score}} / 10</text><text>{{venue.count || 0}} 人评分</text><text class="pill">看评价</text><view class="right-caret"/></button>
+    <scroll-view wx:if="{{!singleShop}}" scroll-x class="floor-scroll"><view class="floor-list"><button class="floor {{!floor?'active':''}}" data-floor="" bindtap="changeFloor">{{venue.kind==='小吃街'?'全部区域':'全部楼层'}}</button><button wx:for="{{venue.floors}}" wx:key="*this" class="floor {{floor===item?'active':''}}" data-floor="{{item}}" bindtap="changeFloor">{{venue.floorLabels[item] || item}}</button></view></scroll-view>
+    <view class="mode-line {{mode==='windows'?'':'right-mode'}}" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel"><button class="mode {{mode==='windows'?'active':''}}" data-mode="windows" bindtap="changeMode">{{venue.kind==='食堂'?'窗口':'店铺'}}</button><button class="mode {{mode==='dishes'?'active':''}}" data-mode="dishes" bindtap="changeMode">{{nonFood?'服务项目':'菜品'}}</button><view class="marker {{gliding?'held':''}}" style="{{markerStyle}}"/></view>
+    <view class="search-filter"><view class="search-line"><view class="search-glyph"/><input value="{{query}}" bindinput="search" placeholder="{{nonFood?'搜门店或服务项目':'搜窗口或菜品'}}" maxlength="40"/><button wx:if="{{query}}" aria-label="清空搜索" class="clear-query" bindtap="clearQuery">×</button></view><button class="filter-toggle {{filterOpen?'active':''}}" bindtap="toggleFilter">筛选<text wx:if="{{filters.length}}" class="filter-count">{{filters.length}}</text><view class="down-caret"/></button></view>
+    <view wx:if="{{filters.length && !filterOpen}}" class="applied"><button wx:for="{{filters}}" wx:key="key" data-filter="{{item.key}}" bindtap="removeFilter">{{item.label}} ×</button></view>
+    <view wx:if="{{filterOpen}}" class="filter-panel"><scroll-view wx:if="{{!nonFood}}" scroll-x><view class="category-list"><button wx:for="{{categories}}" wx:key="*this" data-value="{{item}}" bindtap="chooseCategory" class="chip {{category===item?'chosen':''}}">{{item}}</button></view></scroll-view><view class="filter-options"><picker range="{{prices}}" value="{{priceIndex}}" bindchange="choosePrice"><view>{{prices[priceIndex]}} <view class="down-caret"/></view></picker><picker range="{{scores}}" value="{{scoreIndex}}" bindchange="chooseScore"><view>{{scores[scoreIndex]}} <view class="down-caret"/></view></picker><button class="chip {{activityOnly?'chosen':''}}" bindtap="toggleActivity">活动中</button><button class="quiet small" bindtap="resetFilters">重置</button></view></view>
+<view wx:if="{{admin}}" class="admin-strip"><button wx:if="{{!singleShop}}" class="quiet small" bindtap="adminAddWindow">＋ 添加窗口</button><button class="quiet small" bindtap="adminAddDish">＋ {{nonFood?'添加项目':'添加菜品'}}</button></view>
   </view>
-</view>
+  <scroll-view scroll-y class="menu-scroll" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel" scroll-top="{{scrollTop}}" bindscrolltolower="more" lower-threshold="150">
+    <view class="glide-body {{gliding?'tracking':''}}" style="{{glideStyle}}">
+    <view wx:if="{{(loading && !items.length)||waitingGrid}}" class="skeleton-grid {{waitingGrid?'over-grid':''}}"><view wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this" class="bone"/></view>
+    <view wx:if="{{mode==='windows'}}" class="window-grid {{waitingGrid?'await-grid':'land-grid'}}">
+      <view wx:for="{{items}}" wx:key="id" class="window-tile">
+        <view class="window-picture {{backTile.id===item.id?'morph-in':''}}" style="{{backTile.id===item.id?backTile.params:''}}" id="food-{{item.id}}" data-id="{{item.id}}" bindtap="openWindow">
+          <image bindload="imageReady" binderror="imageReady" data-row="{{item.id}}" data-batch="{{batch}}" wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFit"/>
+          <view wx:else class="stall toy-stall"><image bindload="imageReady" binderror="imageReady" data-row="{{item.id}}" data-batch="{{batch}}" class="market-toy" src="/assets/market-{{item.toy}}.png" mode="aspectFit"/></view>
+          <text wx:if="{{item.badge}}" class="stall-id">{{item.badge}}</text>
+        </view>
+        <button class="window-name" aria-label="{{item.name}}" data-id="{{item.id}}" bindtap="openWindow"><text>{{item.shortName}}</text></button>
+        <button class="window-meta window-detail-link" data-id="{{item.id}}" bindtap="openWindow" aria-label="进入窗口菜单">
+          <text class="window-floor">{{singleShop?venue.kind:(venue.floorLabels[item.floor] || item.floor)}}</text>
+          <view wx:if="{{item.score !== null && item.score !== undefined && item.score >= 7}}" class="window-score"><view class="mini-stars"><view wx:for="{{item.stars}}" wx:for-item="st" wx:key="index" class="m-star m-{{st}}"><text class="score-mark">★</text><text wx:if="{{st!=='empty'}}" class="m-fg">★</text></view></view><text class="score-value">{{item.scoreLabel}}</text></view>
+          <text wx:else class="detail-label">{{nonFood?'项目':'菜单'}} ›</text>
+        </button>
+        <button wx:if="{{item.activity}}" class="window-activity" data-id="{{item.id}}" bindtap="windowDetail" aria-label="查看窗口活动"><image class="activity-icon" src="/assets/activity-tag.png" mode="aspectFit"/><text>活动</text><text class="activity-arrow">›</text></button>
+        <view wx:if="{{admin}}" class="tile-admin"><button class="danger small" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="archive">永久删除</button></view>
+      </view>
+    </view>
+    <view wx:else class="dish-grid {{waitingGrid?'await-grid':'land-grid'}}"><view wx:for="{{items}}" wx:key="id" class="dish-tile"><view class="dish-picture {{backTile.id===item.id?'morph-in':''}}" style="{{backTile.id===item.id?backTile.params:''}}" id="food-{{item.id}}" data-id="{{item.id}}" bindtap="openDish"><image bindload="imageReady" binderror="imageReady" data-row="{{item.id}}" data-batch="{{batch}}" wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill"/><view wx:else class="symbol tone-{{index%3}}"><image bindload="imageReady" binderror="imageReady" data-row="{{item.id}}" data-batch="{{batch}}" src="/assets/felt-tray.png" mode="aspectFit"/></view></view><button class="dish-info" data-id="{{item.id}}" bindtap="openDish"><text class="dish-name">{{item.name}}</text><text class="dish-meta">{{item.windowLabel || item.windowName}}</text><view class="dish-bottom"><text class="dish-price">{{item.price===null?'—':'¥'+item.priceText}}</text><text wx:if="{{item.score>=7}}" class="score-link">★ {{item.score}}</text></view></button><button wx:if="{{!nonFood && item.price!==null && item.price!==undefined && item.campusId===plate.campusId}}" class="dish-add {{flying===item.id?'tapped':''}}" data-id="{{item.id}}" catchtap="addPlate" aria-label="添加{{item.name}}到餐盘">{{flying===item.id?'✓':'＋'}}</button><button wx:if="{{admin}}" class="danger small" data-id="{{item.id}}" bindtap="archive">下架</button></view></view>
+    <view wx:if="{{!items.length && !loading}}" class="empty">{{loading?'正在载入…':(error || (next?'本页无匹配，继续查看':'暂无符合条件的'+(mode==='windows'?'窗口':'菜品')))}}</view><button wx:if="{{error}}" class="quiet wide" bindtap="retry">重新加载</button><button wx:if="{{next}}" class="quiet wide" bindtap="more" disabled="{{loading}}">{{loading?'载入中…':'查看更多'}}</button>
+    </view><view wx:if="{{plate.count}}" class="dock-space"/>
+  </scroll-view>
+  <button wx:if="{{plate.count&&!nonFood}}" class="tray-dock {{flying?'dock-jump':''}}" bindtap="viewTray"><image src="/assets/felt-tray.png" mode="aspectFit"/><text>餐盘 · {{plate.count}} 份</text><text>¥{{plate.amount}}</text><view class="right-caret"/></button>
+  <view wx:if="{{adminEdit}}" class="sheet-backdrop" catchtap="closeAdmin"><view class="sheet" catchtap="noop"><view class="sheet-head"><image src="/assets/fan-write.png" mode="aspectFit"/><text class="section-title">{{adminEdit.op==='addWindow'?'添加窗口':'添加菜品'}}</text><button class="quiet" bindtap="closeAdmin">关闭</button></view><picker range="{{venue.floors}}" value="{{adminFloorIndex}}" bindchange="adminFloor"><view class="field">楼层　{{adminEdit.floor}} <view class="down-caret"/></view></picker><label class="field"><text>窗口名称</text><input value="{{adminEdit.windowName}}" placeholder="填写窗口名称" data-field="windowName" bindinput="adminField" maxlength="40"/></label><block wx:if="{{adminEdit.op==='addDish'}}"><label class="field"><text>菜名</text><input value="{{adminEdit.name}}" data-field="name" bindinput="adminField" maxlength="40"/></label><label class="field"><text>价格（元）</text><input type="digit" value="{{adminEdit.price}}" data-field="price" bindinput="adminField"/></label></block><button class="primary wide" bindtap="saveAdmin">保存</button></view></view>
+</view><view wx:else class="empty">{{error || '正在载入…'}}</view><image wx:if="{{moving}}" class="moving-tile {{moving.fly?'drop-in':''}}" style="{{moving.vars}}" src="{{moving.src}}" mode="{{mode==='windows'?'aspectFit':'aspectFill'}}"/></view>

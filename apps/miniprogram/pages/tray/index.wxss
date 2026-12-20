@@ -1,0 +1,37 @@
+
+.plate-page{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.switcher{display:flex;gap:20px}
+.switcher button{font-size:18px;min-height:44px;padding:0;color:#777b85;font-weight:500}
+.switcher .on{font-size:23px;font-weight:700;color:#101216}
+.amount-band{margin:18px 0 15px;background:linear-gradient(120deg,#e0f1e9,#e2f0f9 60%,#f8f0e3);padding:18px;border-radius:18px}
+.amount-band .eyebrow,.amount-band .muted{color:#375049}
+.big-money{font-size:43px;letter-spacing:-1.5px;line-height:1.6;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big-money text{font-size:23px;margin-right:5px}
+.limit{display:flex;align-items:center;gap:4px;font-size:13px;flex:none}
+.limit input{width:49px;font-size:16px;font-weight:600;border-bottom:1px solid #819d93;text-align:center;height:34px}
+.limit-line{background:#ffffffbe;height:5px;border-radius:8px;overflow:hidden}
+.limit-line view{height:100%;border-radius:8px;background:#108462;transition:width .33s cubic-bezier(.23,.8,.24,1)}
+.limit-line .over{background:#c24d2c}
+.budget-choices{display:flex;margin:16px -6px 0}
+.budget-choices button{flex:1;padding:0;font-size:13px;min-height:36px;font-weight:500}
+.budget-choices .on{background:white;border-radius:18px;box-shadow:0 3px 8px #12363a0b}
+.portion-row,.choice{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.stepper{display:flex;align-items:center;gap:3px;background:#eff1f3;border-radius:20px;font-size:14px}
+.stepper button{min-height:36px;width:32px;padding:0;font-size:18px}
+.set-controls{margin-bottom:18px}
+.sets{background:#f3f5f6;padding:6px 14px;margin-bottom:15px;border-radius:10px}
+.plate-page .enabled{font-weight:650}
+.compare-head{margin:24px 0 18px}
+.choice-price{font-weight:620;letter-spacing:-.25px;font-size:17px}
+.plus{width:38px;min-height:38px;border-radius:50%;font-size:21px;padding:0;color:#132922;background:#e6f2ed;margin-left:4px}
+.plus.included{background:var(--action);color:white}
+.inline-score{font-size:12px;font-weight:550;color:#aa531b;margin-left:6px}
+.added{animation:plateTap .42s ease-out}
+@keyframes plateTap{from{background:#dcefe5;transform:translateY(4px)}to{background:transparent;transform:none}}
+@media(max-width:350px){.plate-page .portion-row{gap:4px}.amount-band{padding:13px}.big-money{font-size:34px}.budget-choices button{font-size:12px}.stepper button{width:26px}}
+.choice-head{flex-wrap:wrap;gap:4px}.choice-head .section-title{margin-right:auto;max-width:100%;overflow-wrap:anywhere}.choice-head .quiet{font-size:12px;padding:0 3px}.choices .choice-price{flex:none}
+.amount-band{background:var(--haze)}.amount-band .eyebrow,.amount-band .muted{color:#37455c}
+.limit-line view{background:#6e86d0}.plate-page .plus{color:#314781;background:#e6edff}.plate-page .plus.included{color:white;background:#5066bc}
+.plate-page .choice,.plate-page .portion-row{animation:softRise .24s backwards}
+.plate-page .portion-row.added{animation:plateTap .34s ease-out}
+.switcher button{transition:font-size .24s,color .24s}

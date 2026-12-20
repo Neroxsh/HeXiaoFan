@@ -1,0 +1,35 @@
+<view class="screen palette plate-page">
+ <view class="split"><view class="switcher glide-body {{gliding?'tracking':''}}" style="{{glideStyle}}" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel"><button class="{{compare?'':'on'}}" data-tab="tray" bindtap="mode">搭一餐</button><button class="{{compare?'on':''}}" data-tab="compare" bindtap="mode">比价格</button></view><button class="quiet" bindtap="mates">饭搭子 <view class="right-caret"/></button></view>
+ <block wx:if="{{!compare}}">
+  <view class="amount-band" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel">
+   <view class="split"><text class="eyebrow">{{campus.name}} · {{s.count}} 份</text><text class="muted small">{{s.budget?(s.over?'超出 ¥':'还剩 ¥')+s.gap:'不限预算'}}</text></view>
+   <view class="split"><view class="big-money"><text>¥</text>{{s.amount}}</view><view class="limit">预算 ¥<input type="digit" value="{{custom}}" placeholder="不限" bindblur="custom" maxlength="6"/></view></view>
+   <view class="limit-line" wx:if="{{s.budget}}"><view class="{{s.over?'over':''}}" style="width:{{s.percent}}%"/></view>
+   <view class="budget-choices"><button wx:for="{{budgets}}" wx:key="*this" data-n="{{item}}" bindtap="budget" class="{{s.budget===item*100?'on':''}}">{{item?item+' 元':'不限'}}</button></view>
+  </view>
+  <view wx:for="{{s.rows}}" wx:key="id" class="portion-row {{pulse===item.id?'added':''}}">
+    <button class="row-main name-btn" data-id="{{item.id}}" bindtap="open"><text class="row-title">{{item.name}}　¥{{item.subtotal}}</text><text class="row-note">{{item.location}}{{item.portion?" · "+item.portion:""}}</text></button>
+    <button class="quiet small" bindtap="swap" data-id="{{item.id}}">{{swap===item.id?'取消':'换菜'}}</button>
+    <view class="stepper"><button aria-label="减一份" data-id="{{item.id}}" data-op="minus" bindtap="edit">−</button><text>{{item.qty}}</text><button aria-label="加一份" data-id="{{item.id}}" data-op="plus" bindtap="edit">＋</button></view>
+  </view>
+  <view class="split set-controls" wx:if="{{s.count||saved.length||undo}}"><button wx:if="{{undo}}" class="quiet small" bindtap="undo">撤销</button><button wx:if="{{s.count}}" class="quiet small" bindtap="saveSet">收藏组合</button><button wx:if="{{saved.length}}" class="quiet small" bindtap="expand">常吃组合 · {{saved.length}} <view class="down-caret"/></button></view>
+  <view wx:if="{{expanded}}" class="sets"><view class="split" wx:for="{{saved}}" wx:key="id"><button class="row-main name-btn" bindtap="restore" data-id="{{item.id}}" disabled="{{saving}}">{{item.name}}</button><button class="quiet small" data-id="{{item.id}}" bindtap="forget">移除</button></view></view>
+
+  <button class="quiet" wx:if="{{breakfast}}" bindtap="clearBreakfast">早餐　×</button>
+  <view class="split choice-head"><text class="section-title">{{swap?'替换「'+replacing+'」':s.count?'还能加点':'挑几道菜'}}</text><button class="quiet small" bindtap="toggleNovel">{{novel?'✓ 近七天没吃过':'近七天没吃过'}}</button><button class="small quiet {{floorOnly?'enabled':''}}" wx:if="{{s.count}}" bindtap="toggleFloor">{{floorOnly?'✓ 仅同楼层':'仅同楼层'}}</button></view>
+ </block>
+ <view wx:else class="compare-head" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel"><text class="title">同款比一比</text><text class="row-note">{{campus.name}} · {{choices.length}} 个结果{{next?' · 可加载更多':''}}</text></view>
+ <view class="lens"><view class="search-glyph"/><input value="{{query}}" bindconfirm="submitSearch" bindinput="input" confirm-type="search" maxlength="40" placeholder="搜菜名，如牛肉烩面"/><button wx:if="{{query}}" class="quiet" bindtap="clear">清空</button></view>
+ <view class="segments sliding triple {{sort==='score'?'second':sort==='date'?'third':''}}" wx:if="{{compare}}"><button wx:for="{{segments}}" wx:key="id" class="{{sort===item.id?'on':''}}" data-key="{{item.id}}" bindtap="sort">{{item.name}}</button></view>
+ <view class="choice" wx:for="{{choices}}" wx:key="id">
+  <button class="row-main name-btn" bindtap="open" data-id="{{item.id}}">
+   <text class="row-title">{{item.name}} <text class="inline-score" wx:if="{{item.score>=7}}">{{item.score}} 分</text></text>
+   <text class="row-note">{{item.location}}</text><text class="row-note" wx:if="{{item.detail}}">{{item.detail}}</text>
+  </button><text class="choice-price">{{item.priced?'¥'+item.priceText:'待补价'}}</text>
+  <button class="plus {{item.qty?'included':''}}" aria-label="添加{{item.name}}" disabled="{{!item.priced||saving}}" data-id="{{item.id}}" data-op="add" bindtap="edit">{{swap?'换':'＋'}}</button>
+ </view>
+ <view wx:if="{{!choices.length&&!busy&&!error}}" class="empty">{{compare||query||breakfast||novel||floorOnly?'没有匹配的菜品':s.budget?'预算内暂无更多选择':'还没有收录带价格的菜'}}</view>
+ <view class="empty" wx:if="{{error}}">{{error}}</view>
+ <button wx:if="{{busy||next||error}}" class="quiet wide" bindtap="more" disabled="{{busy}}">{{busy?'正在加载…':error?'重试':'查看更多'}}</button>
+ <view wx:if="{{s.count}}" class="commit"><button class="primary wide" wx:if="{{compare}}" data-tab="tray" bindtap="mode">查看餐盘 · {{s.count}} 份　¥{{s.amount}}</button><button wx:else class="primary wide" bindtap="log" disabled="{{saving}}">{{saving?'核对菜单中…':'记一餐　¥'+s.amount}}</button></view>
+</view>

@@ -1,0 +1,26 @@
+.food-entry{padding:12px 0;border-bottom:1px solid var(--line)}.food-entry:last-child{border:0}.food-entry .row{padding:0;min-height:42px}.food-entry input{flex:1;min-width:0}.food-input{display:flex;align-items:center;background:var(--paper);padding:7px 9px;border-radius:8px;width:48%;gap:6px}.food-input text{font-size:12px;color:var(--muted)}
+
+.food-input{background:#f5f5f7;border-radius:4px}
+
+.capture-guide .captured-meal{height:190px;aspect-ratio:auto;object-fit:contain}
+
+.meal-builder .quiet{font-size:14px;min-height:44px;display:flex;align-items:center}
+.food-options,.grams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 15px}
+.food-options button,.grams button{background:#eff4e9;color:#20533c;border-radius:6px;font-weight:550;font-size:14px;padding:0}
+.grams{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grams button{min-height:36px;background:#f5f3e9;color:#445b63}
+.grams .chosen{background:#175c41;color:white}
+.photo-optional{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding:6px 0;border-block:1px solid var(--line)}
+.photo-optional button image{width:24px;height:24px;margin-right:7px}
+.meal-snapshot{width:100%;height:130px}
+.meal-totals{display:flex;justify-content:space-around;gap:5px;flex-wrap:wrap;background:#f1f5eb;padding:14px 6px;border-radius:7px;color:#195741;font-size:13px;font-weight:600;margin-top:14px;animation:inkIn .23s ease-out}
+.food-entry .food-input{flex:1;min-width:0}
+.meal-builder .food-options{margin:10px 0 12px;gap:8px}
+.food-options button{font-size:15px;min-height:43px;font-weight:500}
+.meal-builder .photo-optional{margin-top:16px;padding:4px 0}
+.meal-builder .meal-totals{background:#f9f0d8;color:#75551f;border-radius:5px;font-size:13px;font-weight:550}
+.meal-builder .food-entry .row{padding:5px 0;min-height:48px}
+.food-entry .grams button{min-height:39px;transition:background-color .18s,color .18s}
+.meal-builder .food-entry .food-input{min-height:42px;font-size:16px}
+.meal-builder .empty{font-size:14px;padding:20px 0 8px}
+.grams .chosen{background:#dbe6ff;color:#263962;animation:softPop .26s}.grams button{transition:background-color .2s ease-out}

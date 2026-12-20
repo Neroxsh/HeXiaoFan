@@ -1,0 +1,11 @@
+.settings textarea{height:92px;min-height:0}
+.settings .primary{margin-top:18px}
+.settings .row-title{font-size:14px}
+.settings .field-label{color:var(--accent)}
+.settings .split .quiet{font-size:14px;font-weight:500}
+.settings .field textarea{height:100px}
+.settings .field{padding-top:16px}
+.settings .row-title{font-size:15px;line-height:1.6}
+.settings .row{gap:15px;padding:14px 0}
+.settings .section{border-top:1px solid var(--line);padding-top:20px}
+.settings .row .pill{flex:none}

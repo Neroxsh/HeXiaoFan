@@ -1,24 +1,35 @@
-<view class="screen">
-  <view class="page-head"><text class="title" aria-role="heading">我的</text></view>
+<view class="screen profile-page"><view class="split profile-heading"><text>我的饭小团</text><button class="quiet small" bindtap="selectCampus">{{campus.name}} <view class="down-caret"/></button></view>
   <view class="account-line">
-    <view class="profile-mark" aria-hidden="true">河</view>
-    <view class="row-main"><text class="row-title">{{account ? account.name : '未登录'}}</text><text wx:if="{{account}}" class="row-note">{{account.roleLabel}}</text></view>
-    <button wx:if="{{!account}}" class="primary" bindtap="login">微信登录</button>
-    <button wx:if="{{preview}}" class="quiet" bindtap="chooseRole">切换调试身份</button>
+    <image wx:if="{{account.avatar}}" class="profile-mark" src="{{account.avatar}}" mode="aspectFill"/><view wx:else class="profile-mark"><image src="/assets/fan-wave.png" mode="aspectFit"/></view>
+    <view class="row-main"><text class="account-name">{{account ? account.name : (authLoading ? '正在载入…' : '未登录')}}</text><text wx:if="{{account}}" class="role-label">{{account.roleLabel}}</text></view>
+    <button wx:if="{{!account && !authLoading}}" class="primary" bindtap="login">微信登录</button>
+    <button wx:if="{{account}}" class="edit-button" bindtap="editProfile">编辑资料</button>
   </view>
-  <text wx:if="{{error}}" class="form-error">{{error}}</text>
-  <view class="section group">
-    <button class="row" bindtap="selectCampus"><text class="row-main">校区</text><text class="muted">{{campus.name}}</text><text class="chevron">›</text></button>
-    <button class="row" bindtap="history"><text class="row-main">上传历史</text><text class="chevron">›</text></button>
-    <button wx:if="{{account && account.role === 'student'}}" class="row" bindtap="apply"><text class="row-main">申请商家认证</text><text class="chevron">›</text></button>
-    <button wx:if="{{account && account.role === 'merchant'}}" class="row" bindtap="merchantMenu"><view class="row-main"><text>更新商家菜单</text><text wx:if="{{account.venueName}}" class="row-note">{{account.venueName}} · {{account.windowName}}</text></view><text class="chevron">›</text></button>
-    <button wx:if="{{account && account.role === 'admin'}}" class="row" bindtap="review"><text class="row-main">待审核上传与商家认证</text><text class="chevron">›</text></button>
+  <view class="profile-stats"><button bindtap="goHealth"><text>{{mealDays}}</text><text class="small muted">记餐天数</text></button><button bindtap="toggleRatings"><text>{{stats.count || 0}}</text><text class="small muted">我的评价</text></button><button bindtap="history"><text>{{stats.contributions || 0}}</text><text class="small muted">我的贡献</text></button><button bindtap="showFavorites"><text>{{favorites.length}}</text><text class="small muted">收藏</text></button></view>
+  <view class="atlas-links"><button data-mode="month" bindtap="atlas"><image src="/assets/felt-book.png" mode="aspectFit"/>饮食月报</button><button data-mode="map" bindtap="atlas"><image src="/assets/fan-map.png" mode="aspectFit"/>味觉地图</button></view>
+  <button class="profile-level" bindtap="toggleStamps" aria-expanded="{{bookOpen}}"><view class="level-main"><text class="level-kicker">吃饭等级 · Lv.{{levelNumber}}</text><text class="level-name">{{level}}</text><view class="level-track"><view class="level-fill" style="width:{{levelProgress}}%"/></view><text class="level-tip">{{levelTip}}</text></view><view class="folio"><image src="/assets/auditorium.png" mode="aspectFit" class="level-art"/><text>{{bookOpen?'收起':'我的印章'}} {{bookOpen?'−':'＋'}}</text></view></button>
+  <view class="stamp-book" wx:if="{{bookOpen}}">
+   <view class="impressions"><view wx:for="{{milestones}}" wx:key="goal" class="{{item.earned?'earned':''}}"><image src="/assets/seal.png" style="animation-delay:{{index*86}}ms"/><text>{{item.name}}</text><text>{{item.goal}} 天</text></view></view>
+   <text class="row-note">按记餐天数解锁</text>
   </view>
-  <view class="section">
-    <view class="section-head"><text class="section-title">收藏</text></view>
+  <view class="split top-food"><text class="muted small">手帐里最常吃</text><text class="shortcut-value">{{favoriteFood==='—'?'记餐后统计':favoriteFood}}</text></view>
+<view wx:if="{{showRatings}}" class="surface-group section" id="myreviews"><view class="split"><text class="section-title">我的评价</text><button class="quiet small" bindtap="toggleRatings">收起</button></view><button wx:for="{{myRatings}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openRating"><view class="row-main"><text>{{item.name}}</text><text class="row-note">{{item.comment}}</text></view><text>{{item.score}} 分</text><view class="right-caret"/></button><view wx:if="{{!myRatings.length}}" class="empty">暂无评价</view></view><view wx:if="{{editing}}" id="profile-editor" class="section group"><text class="section-title">编辑资料</text><button open-type="chooseAvatar" bindchooseavatar="chooseAvatar" class="row"><text>头像</text><image wx:if="{{avatarDraft || account.avatar}}" class="profile-mark" src="{{avatarDraft || account.avatar}}" mode="aspectFill"/><text wx:else>选择 ›</text></button><label class="field"><text class="field-label">昵称</text><input type="nickname" value="{{nameDraft}}" bindinput="nameInput" maxlength="24"/></label><view class="actions"><button class="secondary" bindtap="cancelEdit">取消</button><button class="primary" bindtap="saveProfile">保存</button></view></view>
+  <text wx:if="{{error}}" class="form-error">{{error}}</text><view class="section settings-section"><text class="section-title">校园与账号</text><view class="surface-group">
+    <button class="row" bindtap="selectCampus"><image class="list-icon" src="/assets/ui-campus.png" mode="aspectFit"/><text class="row-main">校区</text><text class="muted">{{campus.name}}</text><text class="chevron">›</text></button>
+    <button wx:if="{{account && !account.approvedMerchant && account.role !== 'merchant'}}" class="row" bindtap="apply"><image class="list-icon" src="/assets/ui-auth.png" mode="aspectFit"/><text class="row-main">工作人员认证</text><text class="chevron">›</text></button>
+    <button wx:if="{{account && account.campusId===campus.id && (account.role === 'merchant' || account.approvedMerchant)}}" class="row" bindtap="merchantMenu"><image class="list-icon" src="/assets/ui-food.png" mode="aspectFit"/><view class="row-main"><text>更新商家菜单</text><text wx:if="{{account.venueName}}" class="row-note">{{account.venueName}} · {{account.windowName}}</text></view><text class="chevron">›</text></button>
+    <button wx:if="{{account && account.campusId===campus.id && account.approvedMerchant}}" class="row" bindtap="merchantPhoto"><image class="list-icon" src="/assets/ui-photo.png" mode="aspectFit"/><text class="row-main">更换窗口主图</text><text class="chevron">›</text></button>
+    <button wx:if="{{account && ((account.role === 'merchant' && account.campusId===campus.id) || account.role === 'admin')}}" class="row" bindtap="activity"><image class="list-icon" src="/assets/ui-activity.png" mode="aspectFit"/><text class="row-main">发布活动</text><text class="chevron">›</text></button>
+    <button wx:if="{{account}}" class="row" bindtap="accountSettings"><image class="list-icon" src="/assets/ui-settings.png" mode="aspectFit"/><text class="row-main">账号信息</text><text class="chevron">›</text></button>
+    <button wx:if="{{studentView || (account && account.role === 'admin')}}" class="row" bindtap="toggleStudentView"><image class="list-icon" src="/assets/ui-settings.png" mode="aspectFit"/><view class="row-main"><text>{{studentView?"返回管理员视角":"切换普通用户视角"}}</text><text class="row-note">仅切换视角</text></view><view class="right-caret"/></button><button wx:if="{{account && account.role === 'admin'}}" class="row" bindtap="settings"><image class="list-icon" src="/assets/ui-settings.png" mode="aspectFit"/><text class="row-main">首页配置与变更记录</text><view class="right-caret"/></button><button wx:if="{{account && account.role === 'admin'}}" class="row" bindtap="review"><image class="list-icon" src="/assets/ui-auth.png" mode="aspectFit"/><text class="row-main">审核中心</text><text class="review-dot" wx:if="{{pendingReviews}}">{{pendingReviews}}</text><text class="chevron">›</text></button>
+    <button class="row" id="contact-author" bindtap="copyAuthorEmail" aria-label="联系作者，复制邮箱"><image class="list-icon" src="/assets/ui-mail.png" mode="aspectFit"/><view class="row-main"><text>联系作者</text><text class="row-note">{{authorEmail}}</text></view><text class="small muted">复制邮箱</text></button>
+  </view></view><view class="section" id="favorites">
+    <view class="section-head"><text class="section-title">我的收藏</text></view>
     <view class="group">
       <button wx:for="{{favorites}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openDish"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.location}}</text></view><text class="chevron">›</text></button>
-      <view wx:if="{{!favorites.length}}" class="empty">暂无收藏</view>
+      <view wx:if="{{!favorites.length}}" class="empty">还没有收藏</view>
     </view>
   </view>
 </view>
+
+<view wx:if="{{applause}}" class="approval-burst"><view wx:for="{{applause.petals}}" wx:key="id" class="approval-petal" style="{{item.style}}"/><view class="approval-toast"><image src="/assets/scene-champion.png" mode="aspectFit"/><view>共建已通过<text>{{applause.title}}</text></view></view></view>

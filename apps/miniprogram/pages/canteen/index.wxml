@@ -1,30 +1,113 @@
-<view class="screen canteen-page">
-  <view class="split canteen-mast">
-    <button class="quiet" bindtap="selectCampus">{{campus.name}} <text aria-hidden="true">⌄</text></button>
-    <button class="quiet" bindtap="shuffle">随机选饭 ↗</button>
+<view class="home {{dusk?'dusk':''}}" bindtouchstart="beginSwipe" bindtouchmove="dragSection" bindtouchend="finishSwipe" bindtouchcancel="cancelSwipe">
+ <view class="sky {{section==='life'?'spring':''}}" style="padding-top:{{safe}}px">
+  <button class="place" style="height:{{nav}}px" bindtap="selectCampus" aria-label="切换校区，当前{{campus.name}}"><view class="pin"/><text>{{campus.school}} · {{campus.name}}</text><view class="down-caret"/></button>
+  <view class="scene {{hasQuery?'fold':''}}">
+   <button class="skyline" bindtap="toggleSky" aria-label="{{section==='food'?'校园地标':'校园小街'}}，轻触切换{{dusk?'日景':'暮色'}}">
+    <view class="orb"/><view class="stars"><view/><view/><view/></view><image class="clouds" src="/assets/breeze.png"/><image class="swifts" src="/assets/swifts.png"/>
+    <view class="pan-window"><view class="panorama {{pull?'following':''}}" style="{{pull?panStyle:''}}">
+     <image class="hall" src="{{campus.landmark || '/assets/auditorium.png'}}" mode="aspectFit"/>
+     <image class="street" src="{{dusk?'/assets/street-night.png':'/assets/street.png'}}" mode="aspectFit"/>
+    </view></view>
+    <image class="bough" src="/assets/ginkgo.png" mode="aspectFit"/><image class="falling" src="/assets/leaf.png"/>
+   </button>
+   <view class="brand"><button class="peek {{pull?'watch':''}} {{bobbing?'boop':''}}" bindtap="boop" aria-label="和饭团打招呼"><image src="/assets/fan-peek.png"/><view class="eye left-eye"/><view class="eye right-eye"/></button><view class="wordmark"><image src="/assets/brand-day.png" class="logo-day" mode="aspectFit" aria-label="饭小团"/><image src="/assets/brand-night.png" class="logo-night" mode="aspectFit"/><view class="brand-dot"/></view><text class="hello">{{section==='food'?greeting:'一起逛逛校园'}}</text></view>
   </view>
-  <view class="page-head"><text class="title" aria-role="heading">食堂</text></view>
-  <label class="search-line"><view class="search-glyph" aria-hidden="true"></view><input value="{{query}}" bindinput="search" placeholder="搜菜品、窗口、食堂" maxlength="40" aria-label="搜索菜品、窗口或食堂" /></label>
-  <view wx:if="{{!hasQuery}}" class="section">
-    <view class="section-head"><text class="section-title" aria-role="heading">餐厅</text></view>
-    <view class="group">
-      <button wx:for="{{venues}}" wx:key="id" class="row venue-row" data-id="{{item.id}}" bindtap="openVenue">
-        <view class="row-main"><text class="venue-name">{{item.name}}</text><text wx:if="{{item.kind === '小吃街'}}" class="row-note">小吃街</text></view>
-        <text class="chevron" aria-hidden="true">↗</text>
-      </button>
-      <view wx:if="{{!venues.length}}" class="empty">这个校区还没有收录餐厅</view>
+  <view class="find {{hasQuery?'compact':''}} {{typing?'typing':''}}"><view class="search-glyph"/><input value="{{query}}" bindinput="search" bindfocus="focusSearch" bindblur="blurSearch" bindconfirm="confirm" confirm-type="search" placeholder="搜菜名、窗口、食堂或店铺" placeholder-style="color:#717e75" maxlength="40" aria-label="搜索"/><button wx:if="{{hasQuery}}" class="quiet" bindtap="clear">取消</button></view>
+ </view>
+ <view class="main">
+  <block wx:if="{{!hasQuery}}">
+   <view wx:if="{{settings.keywords.length}}" class="words"><text>试试搜</text><button wx:for="{{settings.keywords}}" wx:key="*this" data-q="{{item}}" bindtap="keyword">{{item}}</button></view>
+   <view wx:if="{{settings.notice}}" class="announcement"><text>公告</text>{{settings.notice}}</view>
+   <view class="sections {{section}} {{pull?'in-motion':''}}">
+    <button class="{{section==='food'?'current':''}}" data-section="food" bindtap="switchSection">吃饭<view/></button>
+    <button class="{{section==='life'?'current':''}}" data-section="life" bindtap="switchSection">校园生活<view/></button><view class="track {{pull?'fluid':''}}" style="{{pull?pullStyle:''}}"/>
+   <text class="calendar">{{almanac}}</text></view>
+   <view class="section-drag {{pull?'under-finger':''}}" style="{{pull?dragStyle:''}}">
+   <view wx:if="{{section==='food'}}" class="sheet-food">
+   <view class="quick {{settings.ratingsEnabled===false?'three':''}}">
+    <button wx:if="{{settings.ratingsEnabled!==false}}" bindtap="foodRank"><image src="/assets/felt-cup.png"/>美食榜</button>
+    <button bindtap="shuffle" disabled="{{rolling}}"><image src="/assets/felt-dice.png"/>{{rolling?'选饭中':'随机选饭'}}</button>
+    <button bindtap="viewTray"><image src="/assets/felt-tray.png"/>搭一餐</button>
+    <button bindtap="mates"><image mode="aspectFit" src="/assets/fan-duo.png"/>饭搭子</button>
+   </view>
+   <button wx:if="{{spot}}" class="today-spot" bindtap="focusAction">
+     <view class="companion {{pull?'leaning':''}}" style="{{pull?lean:''}}"><image mode="aspectFit" src="{{spot.act==='history'?'/assets/fan-write.png':spot.act==='diary'?'/assets/fan-love.png':'/assets/fan-wave.png'}}"/></view>
+     <view class="row-main"><text class="spot-title">{{spot.label}}</text><text class="row-note">{{spot.note}}</text></view><view class="round-go"><view/></view>
+   </button>
+   <view class="fast-links"><button bindtap="compare"><image mode="aspectFit" src="/assets/fan-inspect.png"/>同款比价</button><button bindtap="scan"><image mode="aspectFit" src="/assets/fan-write.png"/>食物记餐</button><button bindtap="saved"><image mode="aspectFit" src="/assets/fan-love.png"/>我的收藏</button></view>
+   <view class="split heading"><text class="section-title">校园食堂</text><button class="quiet small" bindtap="goContribute">＋ 参与共建</button></view>
+   <view class="hall-grid"><button wx:for="{{dining}}" wx:key="id" class="venue {{backTile.id===item.id?'return-anchor':''}}" data-id="{{item.id}}" bindtap="openVenue">
+    <image id="venue-{{item.id}}" class="{{item.photo?'':'campus-toy'}} {{backTile.id===item.id?'morph-in':''}}" style="{{backTile.id===item.id?backTile.params:''}}" src="{{item.photo || '/assets/market-'+item.art+'.png'}}" mode="{{item.photo?'aspectFill':'aspectFit'}}"/>
+    <view class="row-main"><text class="venue-name">{{item.displayName || item.name}}</text><text class="row-note">{{item.meta}}</text></view><text class="price small" wx:if="{{item.score}}"><text class="spark">★</text> {{item.score}}</text><text wx:else class="browse">{{item.kind==='小吃街'?'逛店铺':'看窗口'}}</text><view class="right-caret"/>
+   </button>
+   </view><view wx:if="{{!dining.length && !fetching && !directoryError}}" class="directory-blank">
+    <image src="/assets/fan-write.png" mode="aspectFit"/>
+    <text class="row-title">{{campus.name}}还没有收录食堂</text>
+    
+    <button class="secondary" bindtap="addHall">添加食堂</button>
+   </view>
+   <view wx:elif="{{!dining.length}}" class="empty">{{fetching?'正在找食堂…':directoryError}}</view>
+   <button wx:if="{{directoryError}}" class="secondary wide" bindtap="onShow">重新加载</button>
+   <button wx:if="{{todayMeal && spot.act!=='diary'}}" class="journal-link" bindtap="diary">
+    <image src="/assets/diary-active.png" mode="aspectFit"/><view class="row-main"><text class="row-title">今日手帐 · {{todayMeal.count}} 餐</text><text class="row-note">{{todayMeal.type}} · {{todayMeal.name}}</text></view><text class="pill">查看</text><view class="right-caret"/>
+   </button>
+   </view>
+   <view wx:else class="sheet-life">
+    <view class="categories">
+     <button wx:for="{{lifeOptions}}" wx:key="kind" class="{{life===item.kind?'active':''}}" data-kind="{{item.kind}}" bindtap="filterLife"><image src="/assets/felt-{{item.art}}.png" mode="aspectFit"/>{{item.kind}}</button>
     </view>
+    <view class="split heading"><text class="section-title">校内店铺</text><button class="quiet small" bindtap="goContribute">＋ 参与共建</button></view>
+    <view wx:if="{{life!=='全部'}}" class="split"><text class="row-note">{{life}} · {{shops.length}} 家</text><button class="quiet small" bindtap="filterLife" data-kind="全部">看全部</button></view>
+    <button class="venue {{backTile.id===item.id?'return-anchor':''}}" wx:for="{{shops}}" wx:key="id" data-id="{{item.id}}" bindtap="openVenue">
+      <image id="venue-{{item.id}}" class="{{item.photo?'':'campus-toy'}} {{backTile.id===item.id?'morph-in':''}}" style="{{backTile.id===item.id?backTile.params:''}}" src="{{item.photo || '/assets/market-'+item.art+'.png'}}" mode="{{item.photo?'aspectFill':'aspectFit'}}"/>
+      <view class="row-main"><text class="venue-name">{{item.displayName || item.name}}</text><text class="row-note">{{item.kind}}</text></view>
+      <text class="price small" wx:if="{{item.score>=7}}"><text class="spark">★</text> {{item.score}}</text><text wx:else class="browse">逛一逛</text><view class="right-caret"/>
+    </button>
+    <view class="empty" wx:if="{{fetching || directoryError}}">{{directoryError||'正在找店铺…'}}</view>
+    <button wx:if="{{directoryError}}" class="secondary wide" bindtap="onShow">重新加载</button>
+    <view wx:if="{{!shops.length && !fetching && !directoryError}}" class="life-empty"><image src="/assets/market-fruit.png" mode="aspectFit"/><view class="row-main"><text>常去的店还没收录？</text><text class="row-note">欢迎补充一家校内门店</text></view><button class="quiet small" bindtap="goContribute">去共建</button></view>
+   </view>
+   </view>
+   <view wx:if="{{section==='food'?foodEvents.length:lifeEvents.length}}" class="section"><text class="section-title">店里有活动</text><button wx:for="{{section==='food'?foodEvents:lifeEvents}}" wx:key="id" class="row" data-id="{{item.windowId}}" bindtap="openWindow" disabled="{{!item.windowId}}"><view class="row-main"><text class="row-title">{{item.title}}</text><text class="row-note">{{item.location}}</text><text class="body-text">{{item.body}}</text></view><view class="right-caret"/></button></view>
+  </block>
+  <view wx:else class="results">
+   <text class="range">{{campus.name}} · 食堂与校园生活</text><text class="section-title" wx:if="{{matchedVenues.length}}">场所</text>
+   <button wx:for="{{matchedVenues}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openVenue"><text class="row-main">{{item.displayName || item.name}}</text><text class="row-note">{{item.kind}}</text><view class="right-caret"/></button>
+   <text class="section-title" wx:if="{{windows.length}}">窗口</text>
+   <button wx:for="{{windows}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openWindow"><view class="row-main">{{item.displayName || item.name}}<text class="row-note">{{item.venueName}} · {{item.floor}}</text></view><text class="price" wx:if="{{item.score>=7}}">{{item.score}} 分</text><view class="right-caret"/></button>
+   <view class="split" wx:if="{{dishes.length}}"><text class="section-title">菜品与服务</text><button class="quiet small" bindtap="compare">同款比价 <view class="right-caret"/></button></view>
+   <button wx:for="{{dishes}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="openDish"><image wx:if="{{item.photo}}" class="menu-photo" src="{{item.photo}}" mode="aspectFill"/><view class="row-main"><text class="row-title">{{item.displayName || item.name}}</text><text class="row-note">{{item.location}}</text></view><view class="result-meta"><text class="price">{{item.price===null?'待补价':'¥'+item.priceText}}</text><text wx:if="{{item.score>=7}}" class="row-note">{{item.score}} 分</text></view><view class="right-caret"/></button>
+   <view class="empty" wx:if="{{loading}}">正在查找…</view>
+   <button class="quiet wide" wx:if="{{error}}" bindtap="confirm">{{error}} · 重试</button>
+   <button wx:if="{{!loading && (next || moreWindows)}}" class="secondary wide" bindtap="more">继续查找</button>
+   <view wx:elif="{{!loading && !error && !dishes.length && !matchedVenues.length && !windows.length}}" class="empty">本校区没找到，试试换个词或切换校区</view>
   </view>
-  <view wx:else class="section">
-    <view class="section-head"><text class="section-title">搜索结果</text></view>
-    <view class="group">
-      <view wx:for="{{dishes}}" wx:key="id" class="row dish-row">
-        <button class="menu-photo" data-id="{{item.id}}" bindtap="uploadPhoto" aria-label="{{item.photo ? '更新菜品照片' : '补拍菜品照片'}}"><image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" /><text wx:else>＋ 补图</text></button>
-        <button class="dish-link" data-id="{{item.id}}" bindtap="openDish"><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.location}}</text></view><text class="price">{{item.price === null ? '—' : '¥' + item.priceText}}</text></button>
-      </view>
-      <view wx:if="{{error}}" class="empty">{{error}}</view>
-      <view wx:if="{{!dishes.length && !loading && !error}}" class="empty">没有找到菜品</view>
-      <button wx:if="{{next}}" class="quiet wide" bindtap="more">查看更多</button>
+ </view>
+ <view wx:if="{{ticket}}" class="curtain" catchtap="closeTicket" catchtouchmove="noop">
+  <view class="drawer" catchtap="noop">
+   <view class="split"><text class="section-title">今天吃点啥？</text><button class="quiet small" bindtap="closeTicket">收起</button></view>
+   <view class="budgets"><button wx:for="{{budgets}}" wx:key="*this" class="{{budget===item?'active':''}}" data-value="{{item}}" bindtap="budget" disabled="{{rolling || stamp}}">{{item?item+'元内':'不限价'}}</button></view>
+   <view class="machine"><image class="{{rolling?'shaking':''}}" src="/assets/fan-wave.png" mode="aspectFit"/><view class="slot"/></view>
+   <view class="print">
+    <view wx:if="{{pick}}" class="ticket {{round%2===0?'second-print':''}} {{tear?'tugging':''}}" bindtouchstart="startTear" catchtouchmove="moveTear" bindtouchend="endTear" bindtouchcancel="cancelTear" style="{{tear?'transform:translateY('+tear+'px) rotate('+tear*0.06+'deg)':''}}">
+     <view class="stub split"><text>饭小团 · 随机饭票</text><text>№ {{round}}</text></view>
+     <text class="pick-name">{{pick.name}}</text>
+     <view class="split"><view class="row-main">{{pick.location}}</view><text class="pick-price">{{pick.price===null?'待补价':'¥'+pick.priceText}}</text></view>
+     <view class="tear"><view/><view/></view>
+     <view class="split"><text>{{campus.name}}</text><text class="tear-hint">{{tear>=26?'松手取票':'↓ 下拉取票'}}</text><text>{{date}}</text></view>
+     <text wx:if="{{stamp}}" class="stamp">就吃它</text>
     </view>
+    <view wx:else class="empty">{{rolling?'正在翻本校菜单…':drawError}}</view>
+   </view>
+   <text class="caption">{{again && pick?'这轮抽到熟面孔了 · ':''}}仅供选餐，不能用于兑换或支付</text>
+   <view class="actions"><button class="secondary" disabled="{{rolling || stamp}}" bindtap="draw">换一道</button><button class="primary" disabled="{{!pick || stamp}}" bindtap="choosePick">去看详情</button></view>
   </view>
+ </view>
+<image wx:if="{{moving}}" class="moving-tile {{moving.fly?'drop-in':''}}" style="{{moving.vars}}" src="{{moving.src}}" mode="aspectFill"/></view>
+<view wx:if="{{showSaved}}" class="saved-shade" bindtap="closePick" catchtouchmove="noop">
+ <view class="saved-panel" catchtap="noop">
+  <view class="split"><image mode="aspectFit" src="/assets/fan-love.png"/><view class="row-main"><text class="section-title">我的收藏</text><text class="row-note">{{campus.name}} · {{favorites.length}} 道菜</text></view><button class="quiet" bindtap="closePick">完成</button></view>
+  <scroll-view scroll-y class="saved-list"><button class="row" wx:for="{{favorites}}" wx:key="id" data-id="{{item.id}}" bindtap="openDish"><image mode="aspectFit" src="{{item.photo||'/assets/felt-tray.png'}}"/><view class="row-main">{{item.displayName || item.name}}<text class="row-note">{{item.location}}</text></view><view class="right-caret"/></button><view class="empty" wx:if="{{!favorites.length}}">遇到喜欢的菜，点一下收藏吧</view></scroll-view>
+ </view>
 </view>
+<view wx:if="{{applause}}" class="approval-burst"><view wx:for="{{applause.petals}}" wx:key="id" class="approval-petal" style="{{item.style}}"/><view class="approval-toast"><image src="/assets/scene-champion.png" mode="aspectFit"/><view>共建已通过<text>{{applause.title}}</text></view></view></view>

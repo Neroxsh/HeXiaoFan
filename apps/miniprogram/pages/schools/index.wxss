@@ -1,0 +1,29 @@
+.schools{padding-top:14px;padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+.locator,.invite,.school-row,.school-tabs{display:flex;align-items:center;gap:12px}
+.locator{padding:12px 18px;background:radial-gradient(ellipse 76% 100% at 18% 120%,#ffe7ca,transparent),linear-gradient(110deg,#edf2fc,#e6eeff);border-radius:22px;min-height:107px}
+.locator image{width:85px;height:91px;animation:breatheSoft 6s ease-in-out infinite}
+.school-title{display:block;font-size:23px;font-weight:700;letter-spacing:-.5px;margin:4px 0}
+.school-tabs{gap:0;margin:16px 0;justify-content:space-around;border-bottom:1px solid #e3e8ef}
+.school-tabs button{padding:0 2px 8px;font-size:14px;color:#737e8f;position:relative}
+.school-tabs .chosen{color:#162343;font-weight:650}
+.school-tabs .chosen:after{content:"";position:absolute;bottom:0;left:25%;width:50%;height:3px;background:#526aca;border-radius:4px;animation:fill .4s}
+.school-row{padding:15px 5px;width:100%;text-align:left;border-bottom:1px solid #e8ebf1}
+.school-row,.application,.request{animation:easeInPlace .45s cubic-bezier(.18,.76,.22,1)}
+.school-row:active,.invite:active{transform:scale(.977)}
+.selected,.invite{font-size:13px;color:#415db6}
+.invite{width:100%;background:#edf2fc;border-radius:16px;padding:10px 14px;margin-top:16px;font-size:15px}
+.invite image{width:46px;height:47px}
+.invite .right-caret{margin-left:auto}
+.recent-schools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.recent-schools button{background:#e8eef8;color:#44577e;border-radius:11px;padding:5px 9px;font-size:12px;min-height:32px}
+.request,.application{background:white;border-radius:18px;margin-top:14px;padding:8px 16px 18px;overflow-wrap:anywhere}
+.request{padding-top:16px}.source{display:block;margin:12px 0;font-size:14px}
+.schools .primary{background:#3f57b6;color:white;border-radius:14px;margin-top:10px}
+.schools .actions{margin-top:10px}.schools .actions .primary{margin:0}
+.schools .field textarea{height:90px}.schools .form-error{display:block;margin-top:12px}
+
+.school-step,.campus-step{animation:chooseStep .38s cubic-bezier(.2,.85,.28,1.09) backwards}
+@keyframes chooseStep{from{opacity:0;transform:translateX(20rpx)}to{opacity:1;transform:none}}
+.schools .university{min-height:112rpx}.schools .back-schools{color:#5166ab;font-size:28rpx;padding:12rpx 0 24rpx;margin:0;text-align:left}
+.schools .campus-choice{padding:0 28rpx;min-height:112rpx;margin:16rpx 0;border-radius:26rpx;border:0;background:#fff}
+.schools .current-campus{background:#e5ecff;color:#294b93}.campus-choice .row-note{margin:0}.schools .university:active,.schools .campus-choice:active{transform:scale(.977)}

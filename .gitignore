@@ -2,3 +2,13 @@ node_modules/
 project.private.config.json
 .env
 .env.*
+/preview/ocr/.local-runtime.json
+/preview/ocr/windows-crt-dir.txt
+/preview/ocr/.venv/
+__pycache__/
+
+.wrangler/
+releases/
+deploy/
+*.pem
+*.key

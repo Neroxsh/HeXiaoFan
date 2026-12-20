@@ -1,0 +1,44 @@
+<view class="screen schools">
+ <view class="locator"><view class="row-main"><text class="row-note">当前校区</text><text class="school-title">{{campus.school}}</text><text>{{campus.name}}</text></view><image src="/assets/fan-map.png" mode="aspectFit"/></view>
+ <view class="school-tabs">
+  <button class="{{mode==='find'?'chosen':''}}" bindtap="switchMode" data-mode="find">找学校</button>
+  <button class="{{mode==='apply'?'chosen':''}}" bindtap="switchMode" data-mode="apply">申请收录</button>
+  <button wx:if="{{logged}}" class="{{mode==='mine'?'chosen':''}}" bindtap="switchMode" data-mode="mine">我的申请</button>
+  <button wx:if="{{admin}}" class="{{mode==='review'?'chosen':''}}" bindtap="switchMode" data-mode="review">待审核</button>
+ </view>
+ <block wx:if="{{mode==='find'}}">
+  <view wx:if="{{!selectedSchool}}" class="school-step">
+   <label class="search-line"><view class="search-glyph"/><input placeholder="学校、校区或城市" value="{{query}}" bindinput="search" maxlength="60" confirm-type="search"/></label>
+   <button class="school-row university" wx:for="{{items}}" wx:key="id" bindtap="openSchool" data-school="{{item.school}}" data-id="{{item.id}}"><text class="row-title row-main">{{item.school}}</text><text class="selected">{{item.tag}}</text><view class="right-caret"/></button>
+   <button class="invite" data-mode="apply" bindtap="switchMode"><image src="/assets/fan-write.png" mode="aspectFit"/>没找到？收录我的学校<view class="right-caret"/></button>
+  </view>
+  <view wx:else class="campus-step">
+   <button class="back-schools" bindtap="backSchools">‹　重新选学校</button>
+   <view class="school-title">{{selectedSchool}}</view><text class="row-note">选择校区</text>
+   <button wx:for="{{items}}" wx:key="id" class="school-row campus-choice {{item.id===campus.id?'current-campus':''}}" bindtap="choose" data-id="{{item.id}}"><text class="row-title row-main">{{item.name}}</text><text class="row-note">{{item.city}}</text><text class="selected" wx:if="{{item.id===campus.id}}">当前</text><view wx:else class="right-caret"/></button>
+   <button class="invite" data-mode="apply" bindtap="switchMode"><image src="/assets/fan-write.png" mode="aspectFit"/>添加校区<view class="right-caret"/></button>
+  </view>
+ </block>
+ <view wx:elif="{{mode==='apply'}}" class="application">
+  <label class="field"><text class="field-label">学校全称</text><input disabled="{{lockedSchool}}" data-key="school" value="{{draft.school}}" bindinput="field" maxlength="50" placeholder="例如，河南大学"/></label>
+  <label class="field"><text class="field-label">校区名称</text><input data-key="name" value="{{draft.name}}" bindinput="field" maxlength="32" placeholder="仅一个校区可填主校区"/></label>
+  <label class="field"><text class="field-label">所在城市</text><input data-key="city" value="{{draft.city}}" bindinput="field" maxlength="24" placeholder="例如，开封"/></label>
+  <label class="field"><text class="field-label">公开核实来源</text><textarea value="{{draft.source}}" bindinput="field" data-key="source" placeholder="学校官网的校区介绍或招生简章，勿填个人信息" maxlength="160" cursor-spacing="100"/></label>
+  <button class="primary wide" disabled="{{saving}}" bindtap="submit">{{saving?'提交中…':logged?'提交申请':'登录并提交'}}</button>
+ </view>
+ <block wx:else>
+  <view wx:for="{{items}}" wx:key="id" class="request">
+   <view class="split"><text class="row-title row-main">{{item.school}}</text><text class="selected">{{item.label}}</text></view>
+   <text class="row-note">{{item.name}} · {{item.city}}</text><text class="source" selectable>{{item.source}}</text>
+   <text wx:if="{{item.note}}" class="row-note">{{item.note}}</text>
+   <button wx:if="{{item.status==='approved'}}" class="quiet" bindtap="choose" data-id="{{item.id}}">进入校区</button>
+   <block wx:if="{{mode==='review'}}">
+    <button wx:if="{{active!==item.id}}" class="quiet" bindtap="expand" data-id="{{item.id}}">审核申请</button>
+    <view wx:else class="field"><input value="{{note}}" bindinput="note" maxlength="100" cursor-spacing="110" placeholder="退回时请填写原因"/><view class="actions"><button disabled="{{saving}}" class="secondary" bindtap="review" data-verdict="rejected">退回</button><button disabled="{{saving}}" class="primary" bindtap="review" data-verdict="approved">确认收录</button></view></view>
+   </block>
+  </view>
+  <view wx:if="{{!items.length&&!busy&&!error}}" class="empty">暂无申请</view>
+ </block>
+ <text wx:if="{{error}}" class="form-error">{{error}}</text><button wx:if="{{error && mode!=='apply'}}" class="quiet wide" bindtap="retry">重新加载</button>
+ <button class="quiet wide" disabled="{{busy}}" wx:if="{{next||busy}}" bindtap="more">{{busy?'查找中…':'更多结果'}}</button>
+</view>

@@ -1,0 +1,30 @@
+<view class="screen palette atlas" bindtouchstart="glideStart" bindtouchmove="glideMove" bindtouchend="glideEnd" bindtouchcancel="glideCancel">
+ <view style="{{gliding?'--slide-progress:'+glideProgress:''}}" class="segments sliding {{gliding?'held':''}} {{mode==='map'?'second':''}}"><button data-mode="month" class="{{mode==='month'?'on':''}}" bindtap="mode">饮食月报</button><button data-mode="map" class="{{mode==='map'?'on':''}}" bindtap="mode">味觉地图</button></view>
+ <view class="atlas-cover glide-body {{gliding?'tracking':''}}" style="{{glideStyle}}">
+  <text class="eyebrow">{{campus.name}} · {{mode==='month'?year+' 年':'累计探索'}}</text>
+  <picker wx:if="{{mode==='month'}}" mode="date" fields="month" start="2000-01" end="{{today}}" value="{{month}}" bindchange="setMonth"><view class="atlas-title">{{monthName}} <view class="down-caret"/></view></picker>
+  <view wx:else class="atlas-title">{{r.lit}} 处足迹</view>
+  <text class="small">{{mode==='month'?(r.count?'有 '+r.days+' 天好好记了饭':'从今天的第一餐开始'):'去过 '+r.windows+' 个窗口'}}</text>
+  <image class="glide-body {{gliding?'tracking':''}}" style="{{leanStyle}}" src="{{mode==='month'?'/assets/fan-write.png':'/assets/fan-map.png'}}" mode="aspectFit"/>
+ </view>
+ <block wx:if="{{mode==='month'}}">
+  <view class="atlas-metrics"><view><text>{{r.count}}</text>记餐次数</view><view><text>{{r.fresh}}</text>新尝试</view><view><text>{{r.spent}}</text>已记餐费 / 元</view></view>
+  <view class="calendar-grid"><text wx:for="{{week}}" wx:key="*this" class="weekday">{{item}}</text><button wx:for="{{r.calendar}}" wx:key="id" class="cal-day shade-{{item.shade}} {{item.id===today?'cal-today':''}}" disabled="{{!item.count}}" data-day="{{item.id}}" bindtap="day">{{item.label}}</button></view>
+  <view class="row" wx:if="{{r.top}}"><text class="row-main">本月常去</text><text class="row-title">{{r.top}}</text></view>
+  <view class="section" wx:if="{{r.count}}">
+   <text class="section-title">这个月的口味</text>
+   <view class="ribbon"><view wx:for="{{r.distribution}}" wx:key="id" class="ribbon-{{index}}" style="flex:{{item.n}}"/></view>
+   <view class="legend"><view wx:for="{{r.distribution}}" wx:key="id"><view class="dot ribbon-{{index}}"/>{{item.label}}　{{item.n}}</view></view>
+  </view>
+  <view class="section flavours" wx:if="{{r.count}}"><view class="flavour-lead"><view><text class="eyebrow">这个月尝过</text><text class="section-title">{{r.food.length}} 种味道</text></view><image src="/assets/fan-lunch.png" mode="aspectFit"/></view><view class="taste" wx:for="{{r.food}}" wx:key="name"><text class="taste-number">{{index+1}}</text><view class="row-main"><text class="row-title">{{item.name}}</text><text class="row-note">{{item.first}} 初尝</text></view><text class="times">{{item.n}} 次</text></view></view>
+  <view wx:else class="empty">本月还没有记餐</view>
+ </block>
+ <block wx:else>
+  <view wx:if="{{!r.windows}}" class="row-note">从菜单或餐盘记一餐，点亮去过的窗口。</view>
+  <view wx:for="{{r.stops}}" wx:key="id" class="place-stop {{item.windows.length?'lit':''}}">
+   <view class="bead"/><button class="split" data-id="{{item.id}}" bindtap="open"><text class="section-title">{{item.label}}</text><text class="muted small">{{item.windows.length?item.windows.length+' 个窗口':'去逛逛'}} <view class="right-caret"/></text></button>
+   <button class="row" wx:for="{{item.windows}}" wx:for-item="w" wx:key="id" data-id="{{w.id}}" bindtap="window"><view class="row-main">{{w.name}}<text class="row-note">{{w.first}} · 初次到访</text></view><text>{{w.count}} 次</text></button>
+  </view>
+  <view wx:if="{{!r.stops.length}}" class="empty">还没有足迹</view>
+ </block>
+</view>

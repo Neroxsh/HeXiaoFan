@@ -1,12 +1,12 @@
 const cloud = require('wx-server-sdk');
-const { ocr } = require('tencentcloud-sdk-nodejs-ocr');
 const { handler, hash } = require('./domain');
-const { parseMenu } = require('./menu-ocr');
+const { config, ENV_ID } = require('./cloud-config');
+const { mediaAdapter } = require('./media');
 
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+cloud.init({ env: ENV_ID, timeout: 60000 });
 const db = cloud.database();
 const command = db.command;
-const { HXF_ADMIN_OPENIDS = '', HXF_ADMIN_ACCOUNT_IDS = '', HXF_ENV_ID = '', HXF_APP_ID = '', OCR_SECRET_ID, OCR_SECRET_KEY, OCR_REGION = 'ap-guangzhou' } = process.env;
+const { HXF_ADMIN_OPENIDS = '', HXF_ADMIN_ACCOUNT_IDS = '' } = process.env;
 const ids = (list) => new Set(list.split(',').map((value) => value.trim()).filter(Boolean));
 const admins = ids(HXF_ADMIN_OPENIDS);
 const adminAccounts = ids(HXF_ADMIN_ACCOUNT_IDS);
@@ -18,21 +18,33 @@ function makeStore(context = db) {
       if (!id || !/^[a-z0-9]+$/.test(id)) return null;
       try {
         const { data } = await collection(name).doc(id).get();
-        if (!data) return null;
-        const { _id, ...value } = data;
+        const doc=Array.isArray(data)?data[0]:data;
+        if (!doc || !Object.keys(doc).length) return null;
+        const { _id, ...value } = doc;
         return value;
       } catch (error) {
         if (error.errCode === -502004 || /document.*(not exist|not found)|DOCUMENT_NOT_EXIST/i.test(error.message || error.errMsg || '')) return null;
         throw error;
       }
     },
+    async remove(name, id) { await collection(name).doc(id).remove(); },
     async put(name, id, data) { await collection(name).doc(id).set({ data }); },
     async list(name, filter, options) {
       const { limit, cursor, contains, offset, descending, ranking } = options;
       const where = { ...filter };
       if (cursor) where._id = descending ? command.lt(cursor) : command.gt(cursor);
       if (contains) where.search = db.RegExp({ regexp: contains.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') });
+      if(options.byTime){
+        const b=options.boundary;
+        const seek=b?command.or([
+          {...where,updatedAt:command.lt(b.updatedAt)},
+          {...where,updatedAt:b.updatedAt,_id:command.lt(b.id)}
+        ]):where;
+        const {data}=await collection(name).where(seek).orderBy('updatedAt','desc').orderBy('_id','desc').limit(limit).get();
+        return data.map(({_id,...value})=>value);
+      }
       let query = collection(name).where(where);
+      if (options.approvals) query=query.orderBy('reviewedAt','desc');
       if (ranking) query = query.orderBy('count', 'desc');
       query = query.orderBy('_id', descending ? 'desc' : 'asc');
       if (offset) query = query.skip(offset);
@@ -44,43 +56,27 @@ function makeStore(context = db) {
   };
 }
 
-const media = {
-  path(fileID) {
-    if (!HXF_ENV_ID) throw Error('云存储尚未配置');
-    if (!fileID.startsWith('cloud://' + HXF_ENV_ID + '.')) return '';
-    return fileID.match(/^cloud:\/\/[a-z0-9.-]+\/incoming\/([a-z0-9]+)\.jpg$/i)?.[1] || '';
-  },
-  async check(fileID) {
-    const { fileList } = await cloud.getTempFileURL({ fileList: [fileID] });
-    if (!fileList?.[0]?.tempFileURL || fileList[0].status !== 0) throw Error('图片未上传成功');
-  },
-  async urls(files) {
-    const { fileList } = await cloud.getTempFileURL({ fileList: files });
-    return Object.fromEntries(fileList.filter((file) => file.status === 0).map((file) => [file.fileID, file.tempFileURL]));
-  }
-};
-
-async function recognize(fileID) {
-  if (!OCR_SECRET_ID || !OCR_SECRET_KEY) throw Error('自动识别未接通，可手动填写');
-  const { fileContent } = await cloud.downloadFile({ fileID });
-  if (!fileContent?.length || fileContent.length > 8 * 1024 * 1024) throw Error('请上传 8 MB 以内的图片');
-  const client = new ocr.v20181119.Client({
-    credential: { secretId: OCR_SECRET_ID, secretKey: OCR_SECRET_KEY },
-    region: OCR_REGION,
-    profile: { httpProfile: { endpoint: 'ocr.tencentcloudapi.com', reqTimeout: 12 } }
-  });
-  const { TextDetections = [] } = await client.GeneralAccurateOCR({ ImageBase64: fileContent.toString('base64') });
-  return parseMenu(TextDetections.map(({ DetectedText, Polygon }) => ({
-    text: DetectedText, box: (Polygon || []).map(({ X, Y }) => [X, Y])
-  })).filter(({ box }) => box.length));
-}
-
-exports.main = async (event) => {
+const store=makeStore();
+exports.main = async (event, context) => {
   const { OPENID, APPID, SOURCE } = cloud.getWXContext();
-  if (!HXF_APP_ID || HXF_APP_ID !== APPID || !OPENID || !String(SOURCE || '').split(',').includes('wx_client')) return { error: '请在绑定的小程序中打开' };
-  try { return await handler({ store: makeStore(), recognize, media, isAdmin: (id) => admins.has(id) || adminAccounts.has(hash(id)), openId: OPENID })(event); }
-  catch (error) {
-    if (error.errCode || error.code) { console.error(error.errCode || error.code); return { error: '操作未完成，请稍后重试' }; }
-    return { error: error.message || '操作未完成，请稍后重试' };
+  try {
+    const cfg=config();
+    const isHttp = typeof event?.httpMethod === 'string' && event.httpMethod.length > 0;
+    if(event?.action==='desktop'||isHttp){
+      if(!isHttp && (OPENID || String(SOURCE||'').includes('wx_client')))return {error:'管理授权无效'};
+      const desk=require('./desktop');
+      return await (isHttp?desk.gateway:desk.dispatch)(event,{
+        roots:new Set([...adminAccounts,...Array.from(admins,hash)]),store,cfg,media:mediaAdapter(cloud,store,cfg.bucket)
+      });
+    }
+    if (APPID!==cfg.appId || !OPENID || !String(SOURCE||'').split(',').includes('wx_client')) return {error:'请在绑定的小程序中打开'};
+    const media=mediaAdapter(cloud,store,cfg.bucket);
+    const root=admins.has(OPENID)||adminAccounts.has(hash(OPENID));
+    const actor=root?null:await store.get('accounts',hash(OPENID));
+    const authorized=root||require('./desktop').isCampusAdmin(actor,event);
+    return await handler({store,ratingsEnabled:cfg.ratingsEnabled,activitiesEnabled:cfg.activitiesEnabled,requireRatingReview:false,moderation:async(content)=>{const r=await cloud.openapi.security.msgSecCheck({version:2,scene:2,openid:OPENID,content});if(r.result?.suggest!=='pass')throw Error('内容未通过安全检查');},media,isAdmin:(id)=>id===OPENID&&authorized,openId:OPENID})(event);
+  } catch(error){
+    if(error.errCode||error.code){console.error('campus error',error.errCode||error.code);return {error:'云端操作未完成，请检查部署配置或稍后重试'};}
+    return {error:error.message||'操作未完成，请稍后重试'};
   }
 };
